@@ -216,7 +216,11 @@
     host.setAttribute("dir", e.target.value);
   });
   document.getElementById("forceMobile").addEventListener("change", function (e) {
-    document.body.style.maxWidth = e.target.checked ? "380px" : "900px";
+    // Narrows the widget's own box, not the page — mobileMode now reacts to
+    // this element's rendered width via a CSS container query, so this
+    // actually demonstrates cards/scroll mode without resizing the browser
+    // window or opening devtools' device toolbar.
+    host.style.maxWidth = e.target.checked ? "380px" : "";
   });
 </script>
 

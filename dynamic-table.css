@@ -8,6 +8,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&display=swap');
 
 .wwx-dt {
+  /* Mobile-mode CSS below queries this element's own rendered width, not the
+     page viewport — a table embedded in a narrow CMS column on a wide
+     desktop browser still needs to switch to cards/scroll, and a plain
+     viewport media query would never see that. */
+  container-type: inline-size;
+
   --wwx-dt-font: "Assistant", Arial, sans-serif;
   --wwx-dt-text: #1a1a1a;
   --wwx-dt-muted: #6b6b6b;
@@ -43,8 +49,6 @@
   --wwx-dt-btn-secondary-text: #1a1a1a;
   --wwx-dt-btn-outline-border: #1a56db;
   --wwx-dt-btn-outline-text: #1a56db;
-
-  --wwx-dt-mobile-breakpoint: 767px;
 
   font-family: var(--wwx-dt-font);
   color: var(--wwx-dt-text);
@@ -292,7 +296,15 @@
 
 /* ---------- Mobile: card mode ---------- */
 
-@media (max-width: 767px) {
+/* Primary mechanism: a container query keyed to this widget's own rendered
+   width (see `container-type` above), not the page's viewport. `@supports
+   not` below duplicates the same rules under an old-fashioned viewport media
+   query, purely as a fallback for browsers without container-query support
+   (shipped everywhere relevant since ~2023) — in the common case where the
+   widget spans the full viewport width, both would fire identically, so this
+   costs nothing there and only matters for narrow-container-on-wide-screen
+   embeds once container queries are available. */
+@container (max-width: 767px) {
   .wwx-dt[data-mobile-mode="cards"] .wwx-dt-scroll-outer {
     border: none;
     overflow: visible;
@@ -353,5 +365,69 @@
     font-size: 0.75rem;
     font-weight: 600;
     color: var(--wwx-dt-muted);
+  }
+}
+
+@supports not (container-type: inline-size) {
+  @media (max-width: 767px) {
+    .wwx-dt[data-mobile-mode="cards"] .wwx-dt-scroll-outer {
+      border: none;
+      overflow: visible;
+    }
+
+    .wwx-dt[data-mobile-mode="cards"] .wwx-dt-scroll {
+      overflow-x: visible;
+    }
+
+    .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table {
+      display: block;
+    }
+
+    .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table tbody,
+    .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table tr {
+      display: block;
+      width: 100%;
+    }
+
+    .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table tr {
+      margin-bottom: var(--wwx-dt-gap);
+      border: 1px solid var(--wwx-dt-border);
+      border-radius: var(--wwx-dt-radius);
+      overflow: hidden;
+    }
+
+    .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table tr:last-child {
+      margin-bottom: 0;
+    }
+
+    .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table th,
+    .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table td {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+      width: auto;
+      min-width: 0;
+    }
+
+    .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table tr > :first-child {
+      background: var(--wwx-dt-header-bg);
+    }
+
+    .wwx-dt[data-mobile-mode="cards"] .wwx-dt-cell-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--wwx-dt-muted);
+    }
   }
 }
