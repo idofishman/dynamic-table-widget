@@ -85,6 +85,7 @@
   margin-bottom: var(--wwx-dt-gap);
   border-bottom: 1px solid var(--wwx-dt-border);
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: thin;
 }
 
