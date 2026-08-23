@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WWX Dynamic Table — Demo</title>
+<link rel="stylesheet" href="dynamic-table.css" />
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 16px; background:#fff; }
+  .demo-controls { display:flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; padding: 12px 16px; background:#f4f5f7; border-radius:8px; font-size: 14px; }
+  .demo-controls label { display:flex; align-items:center; gap:6px; }
+  h1.page-title { font-size: 1.25rem; }
+  section { margin-bottom: 56px; }
+</style>
+</head>
+<body>
+
+<h1 class="page-title">WWX Dynamic Table — דוגמאות שילוב</h1>
+
+<div class="demo-controls">
+  <label>תצוגת מובייל:
+    <select id="mobileModeSelect">
+      <option value="scroll">גלילה אופקית</option>
+      <option value="cards">כרטיסים</option>
+    </select>
+  </label>
+  <label>כיווניות:
+    <select id="dirSelect">
+      <option value="rtl">RTL (עברית)</option>
+      <option value="ltr">LTR</option>
+    </select>
+  </label>
+  <label>הדמיית מובייל: <input type="checkbox" id="forceMobile" /></label>
+</div>
+
+<section id="example-1"></section>
+
+<script src="dynamic-table.js"></script>
+<script>
+  var config = {
+    heading: { text: "השוואת מסלולי השקעה בקרן השתלמות", level: "h2" },
+    subheading: "תשואות נומינליות ברוטו, לפני ניכוי דמי ניהול. נכון לנתונים העדכניים ביותר שפורסמו.",
+    sourceLine: "מקור: אתר קרן ההשתלמות · עודכן לאחרונה: 20.08.2026",
+    mobileMode: "scroll",
+    rtl: true,
+    columns: [
+      { id: "track", label: "מסלול השקעה", type: "richtext" },
+      { id: "risk", label: "רמת סיכון", type: "badge" },
+      { id: "return", label: "תשואה", type: "number" },
+      { id: "fee", label: "דמי ניהול", type: "number" },
+      { id: "details", label: "פרטים נוספים", type: "link" },
+      { id: "contact", label: "יצירת קשר", type: "phone" },
+      { id: "join", label: "", type: "button" }
+    ],
+    categories: [
+      {
+        label: "12 חודשים",
+        rows: [
+          {
+            cells: {
+              track: { html: "מסלול <b>מניות</b>" },
+              risk: { text: "סיכון גבוה", tone: "danger" },
+              return: { value: "18.4", suffix: "%", sentiment: "positive" },
+              fee: { value: "0.5", suffix: "%", sentiment: "neutral" },
+              details: { text: "פרטי מסלול", href: "https://example.com/tracks/stocks", target: "_blank" },
+              contact: { number: "03-7107070", text: "03-7107070" },
+              join: { text: "הצטרפות", href: "https://example.com/join/stocks", style: "primary" }
+            }
+          },
+          {
+            cells: {
+              track: { html: "מסלול <b>מאוזן</b>" },
+              risk: { text: "סיכון בינוני", tone: "warning" },
+              return: { value: "9.1", suffix: "%", sentiment: "positive" },
+              fee: { value: "0.4", suffix: "%", sentiment: "neutral" },
+              details: { text: "פרטי מסלול", href: "https://example.com/tracks/balanced", target: "_blank" },
+              contact: { number: "03-7107070", text: "03-7107070" },
+              join: { text: "הצטרפות", href: "https://example.com/join/balanced", style: "primary" }
+            }
+          },
+          {
+            cells: {
+              track: { html: "מסלול <b>שקלי</b> (סולידי)" },
+              risk: { text: "סיכון נמוך", tone: "success" },
+              return: { value: "2.3", suffix: "%", sentiment: "neutral" },
+              fee: { value: "0.35", suffix: "%", sentiment: "neutral" },
+              details: { text: "פרטי מסלול", href: "https://example.com/tracks/solid", target: "_blank" },
+              contact: { number: "03-7107070", text: "03-7107070" },
+              join: { text: "הצטרפות", href: "https://example.com/join/solid", style: "primary" }
+            }
+          },
+          {
+            cells: {
+              track: { html: "מסלול <b>הלכה</b>" },
+              risk: { text: "סיכון בינוני", tone: "warning" },
+              return: { value: "-1.2", suffix: "%", sentiment: "negative" },
+              fee: { value: "0.6", suffix: "%", sentiment: "neutral" },
+              details: { type: "empty" },
+              contact: { number: "03-7107070", text: "03-7107070" },
+              join: { text: "הצטרפות", href: "https://example.com/join/halacha", style: "primary" }
+            }
+          }
+        ]
+      },
+      {
+        label: "3 שנים",
+        rows: [
+          {
+            cells: {
+              track: { html: "מסלול <b>מניות</b>" },
+              risk: { text: "סיכון גבוה", tone: "danger" },
+              return: { value: "42.7", suffix: "%", sentiment: "positive" },
+              fee: { value: "0.5", suffix: "%", sentiment: "neutral" },
+              details: { text: "פרטי מסלול", href: "https://example.com/tracks/stocks", target: "_blank" },
+              contact: { number: "03-7107070", text: "03-7107070" },
+              join: { text: "הצטרפות", href: "https://example.com/join/stocks", style: "primary" }
+            }
+          },
+          {
+            cells: {
+              track: { html: "מסלול <b>מאוזן</b>" },
+              risk: { text: "סיכון בינוני", tone: "warning" },
+              return: { value: "24.5", suffix: "%", sentiment: "positive" },
+              fee: { value: "0.4", suffix: "%", sentiment: "neutral" },
+              details: { text: "פרטי מסלול", href: "https://example.com/tracks/balanced", target: "_blank" },
+              contact: { number: "03-7107070", text: "03-7107070" },
+              join: { text: "הצטרפות", href: "https://example.com/join/balanced", style: "primary" }
+            }
+          },
+          {
+            cells: {
+              track: { html: "מסלול <b>שקלי</b> (סולידי)" },
+              risk: { text: "סיכון נמוך", tone: "success" },
+              return: { value: "7.8", suffix: "%", sentiment: "positive" },
+              fee: { value: "0.35", suffix: "%", sentiment: "neutral" },
+              details: { text: "פרטי מסלול", href: "https://example.com/tracks/solid", target: "_blank" },
+              contact: { number: "03-7107070", text: "03-7107070" },
+              join: { text: "הצטרפות", href: "https://example.com/join/solid", style: "primary" }
+            }
+          },
+          {
+            cells: {
+              track: { html: "מסלול <b>הלכה</b>" },
+              risk: { text: "סיכון בינוני", tone: "warning" },
+              return: { value: "11.4", suffix: "%", sentiment: "positive" },
+              fee: { value: "0.6", suffix: "%", sentiment: "neutral" },
+              details: { type: "empty" },
+              contact: { number: "03-7107070", text: "03-7107070" },
+              join: { text: "הצטרפות", href: "https://example.com/join/halacha", style: "primary" }
+            }
+          }
+        ]
+      },
+      {
+        label: "5 שנים",
+        rows: [
+          {
+            cells: {
+              track: { html: "מסלול <b>מניות</b>" },
+              risk: { text: "סיכון גבוה", tone: "danger" },
+              return: { value: "71.2", suffix: "%", sentiment: "positive" },
+              fee: { value: "0.5", suffix: "%", sentiment: "neutral" },
+              details: { text: "פרטי מסלול", href: "https://example.com/tracks/stocks", target: "_blank" },
+              contact: { number: "03-7107070", text: "03-7107070" },
+              join: { text: "הצטרפות", href: "https://example.com/join/stocks", style: "primary" }
+            }
+          },
+          {
+            cells: {
+              track: { html: "מסלול <b>מאוזן</b>" },
+              risk: { text: "סיכון בינוני", tone: "warning" },
+              return: { value: "38.9", suffix: "%", sentiment: "positive" },
+              fee: { value: "0.4", suffix: "%", sentiment: "neutral" },
+              details: { text: "פרטי מסלול", href: "https://example.com/tracks/balanced", target: "_blank" },
+              contact: { number: "03-7107070", text: "03-7107070" },
+              join: { text: "הצטרפות", href: "https://example.com/join/balanced", style: "primary" }
+            }
+          },
+          {
+            cells: {
+              track: { html: "מסלול <b>שקלי</b> (סולידי)" },
+              risk: { text: "סיכון נמוך", tone: "success" },
+              return: { value: "14.1", suffix: "%", sentiment: "positive" },
+              fee: { value: "0.35", suffix: "%", sentiment: "neutral" },
+              details: { text: "פרטי מסלול", href: "https://example.com/tracks/solid", target: "_blank" },
+              contact: { number: "03-7107070", text: "03-7107070" },
+              join: { text: "הצטרפות", href: "https://example.com/join/solid", style: "primary" }
+            }
+          },
+          {
+            cells: {
+              track: { html: "מסלול <b>הלכה</b>" },
+              risk: { text: "סיכון בינוני", tone: "warning" },
+              return: { value: "19.6", suffix: "%", sentiment: "positive" },
+              fee: { value: "0.6", suffix: "%", sentiment: "neutral" },
+              details: { type: "empty" },
+              contact: { number: "03-7107070", text: "03-7107070" },
+              join: { text: "הצטרפות", href: "https://example.com/join/halacha", style: "primary" }
+            }
+          }
+        ]
+      }
+    ],
+    disclaimer: "התשואות המוצגות הן היסטוריות ואינן מהוות התחייבות לתשואה עתידית. ט.ל.ח. לפרטים המלאים יש לפנות ליועץ פנסיוני מוסמך.",
+    cta: { text: "לבדיקת מסלול מתאים עבורי", href: "https://example.com/personal-check", target: "_blank" }
+  };
+
+  var instance = WWXDynamicTable.render("#example-1", config);
+
+  var host = document.getElementById("example-1");
+  document.getElementById("mobileModeSelect").addEventListener("change", function (e) {
+    host.setAttribute("data-mobile-mode", e.target.value);
+  });
+  document.getElementById("dirSelect").addEventListener("change", function (e) {
+    document.documentElement.dir = e.target.value;
+    host.setAttribute("dir", e.target.value);
+  });
+  document.getElementById("forceMobile").addEventListener("change", function (e) {
+    document.body.style.maxWidth = e.target.checked ? "380px" : "900px";
+  });
+</script>
+
+</body>
+</html>

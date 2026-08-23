@@ -1,0 +1,406 @@
+/*!
+ * WWX Dynamic Table
+ * Framework-agnostic embeddable table block for any CMS or static page.
+ * No dependencies. Include dynamic-table.css alongside this file.
+ *
+ * Usage (auto-init):
+ *   <div data-wwx-dynamic-table>
+ *     <script type="application/json">{ ... config ... }</script>
+ *   </div>
+ *
+ * Usage (manual):
+ *   WWXDynamicTable.render(elementOrSelector, config);
+ */
+(function (global) {
+  "use strict";
+
+  var IDS = 0;
+  function nextId(prefix) {
+    IDS += 1;
+    return prefix + "-" + IDS;
+  }
+
+  // ---------------------------------------------------------------------
+  // Minimal allowlist HTML sanitizer for CMS-authored rich text fields
+  // (headings/subheadings are plain text; richtext cells and the
+  // disclaimer field may contain a small set of inline markup).
+  // ---------------------------------------------------------------------
+  var ALLOWED_TAGS = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, BR: 1, A: 1, SPAN: 1, P: 1, UL: 1, OL: 1, LI: 1 };
+  var ALLOWED_ATTRS = { A: ["href", "target", "rel"] };
+
+  function sanitizeHtml(html) {
+    if (!html) return "";
+    var template = document.createElement("template");
+    template.innerHTML = String(html);
+    (function clean(node) {
+      var children = Array.prototype.slice.call(node.childNodes);
+      children.forEach(function (child) {
+        if (child.nodeType === 1) {
+          var tag = child.tagName;
+          if (!ALLOWED_TAGS[tag]) {
+            var text = document.createTextNode(child.textContent || "");
+            node.replaceChild(text, child);
+            return;
+          }
+          Array.prototype.slice.call(child.attributes).forEach(function (attr) {
+            var allowed = ALLOWED_ATTRS[tag] || [];
+            if (allowed.indexOf(attr.name) === -1) {
+              child.removeAttribute(attr.name);
+            }
+          });
+          if (tag === "A") {
+            var href = child.getAttribute("href") || "";
+            if (/^\s*javascript:/i.test(href)) {
+              child.removeAttribute("href");
+            }
+            if (child.getAttribute("target") === "_blank") {
+              child.setAttribute("rel", "noopener noreferrer");
+            }
+          }
+          clean(child);
+        } else if (child.nodeType !== 3) {
+          node.removeChild(child);
+        }
+      });
+    })(template.content);
+    return template.innerHTML;
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? "" : str).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function el(tag, attrs, html) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (key) {
+        if (attrs[key] == null) return;
+        node.setAttribute(key, attrs[key]);
+      });
+    }
+    if (html != null) node.innerHTML = html;
+    return node;
+  }
+
+  // ---------------------------------------------------------------------
+  // Cell renderers — one per column type from PRD section 4.
+  // Each returns an HTML string to place inside the <td>.
+  // ---------------------------------------------------------------------
+  var CELL_RENDERERS = {
+    richtext: function (cell) {
+      if (!cell || (cell.html == null && cell.text == null)) return "";
+      var html = cell.html != null ? sanitizeHtml(cell.html) : escapeHtml(cell.text);
+      return '<span class="wwx-dt-richtext">' + html + "</span>";
+    },
+    number: function (cell) {
+      if (!cell || cell.value == null || cell.value === "") return "";
+      var sentiment = ["positive", "negative", "neutral"].indexOf(cell.sentiment) !== -1 ? cell.sentiment : null;
+      var cls = "wwx-dt-number" + (sentiment ? " wwx-dt-number--" + sentiment : "");
+      var text = escapeHtml(cell.prefix || "") + escapeHtml(cell.value) + escapeHtml(cell.suffix || "");
+      return '<span class="' + cls + '">' + text + "</span>";
+    },
+    link: function (cell) {
+      if (!cell || !cell.href) return "";
+      var target = cell.target === "_blank" ? "_blank" : "_self";
+      var rel = target === "_blank" ? ' rel="noopener noreferrer"' : "";
+      return (
+        '<a class="wwx-dt-link" href="' +
+        escapeHtml(cell.href) +
+        '" target="' +
+        target +
+        '"' +
+        rel +
+        ">" +
+        escapeHtml(cell.text || cell.href) +
+        "</a>"
+      );
+    },
+    email: function (cell) {
+      if (!cell || !cell.address) return "";
+      return '<a class="wwx-dt-email" href="mailto:' + escapeHtml(cell.address) + '">' + escapeHtml(cell.text || cell.address) + "</a>";
+    },
+    phone: function (cell) {
+      if (!cell || !cell.number) return "";
+      var digits = String(cell.number).replace(/[^\d+]/g, "");
+      return '<a class="wwx-dt-phone" href="tel:' + escapeHtml(digits) + '">' + escapeHtml(cell.text || cell.number) + "</a>";
+    },
+    button: function (cell) {
+      if (!cell || !cell.href || !cell.text) return "";
+      var style = ["primary", "secondary", "outline"].indexOf(cell.style) !== -1 ? cell.style : "primary";
+      var target = cell.target === "_blank" ? "_blank" : "_self";
+      var rel = target === "_blank" ? ' rel="noopener noreferrer"' : "";
+      return (
+        '<a class="wwx-dt-btn wwx-dt-btn--' +
+        style +
+        '" href="' +
+        escapeHtml(cell.href) +
+        '" target="' +
+        target +
+        '"' +
+        rel +
+        ">" +
+        escapeHtml(cell.text) +
+        "</a>"
+      );
+    },
+    badge: function (cell) {
+      if (!cell || !cell.text) return "";
+      var tone = ["success", "warning", "danger", "info", "neutral"].indexOf(cell.tone) !== -1 ? cell.tone : "neutral";
+      return '<span class="wwx-dt-badge wwx-dt-badge--' + tone + '">' + escapeHtml(cell.text) + "</span>";
+    },
+    empty: function () {
+      return "";
+    }
+  };
+
+  function renderCellContent(column, cell) {
+    if (!cell || cell.type === "empty") return "";
+    var type = cell.type || column.type;
+    var renderer = CELL_RENDERERS[type];
+    if (!renderer) return "";
+    var html = renderer(cell);
+    return html || "";
+  }
+
+  // ---------------------------------------------------------------------
+  // Table + panel building
+  // ---------------------------------------------------------------------
+  function buildTable(config, rows, tabpanelId, tabId, isActive) {
+    var columns = config.columns || [];
+
+    var thead = el("thead");
+    var headRow = el("tr");
+    columns.forEach(function (col) {
+      var th = el(
+        "th",
+        { scope: "col", style: col.align ? "text-align:" + col.align : null },
+        escapeHtml(col.label || "")
+      );
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+
+    var tbody = el("tbody");
+    rows.forEach(function (row) {
+      var tr = el("tr");
+      columns.forEach(function (col) {
+        var cell = row.cells ? row.cells[col.id] : null;
+        var content = renderCellContent(col, cell);
+        var td = el("td", { style: col.align ? "text-align:" + col.align : null });
+        td.appendChild(el("span", { class: "wwx-dt-cell-label" }, escapeHtml(col.label || "")));
+        if (content) {
+          td.insertAdjacentHTML("beforeend", content);
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+
+    var table = el("table", { class: "wwx-dt-table" });
+    table.appendChild(thead);
+    table.appendChild(tbody);
+
+    var scrollWrap = el("div", { class: "wwx-dt-scroll" });
+    scrollWrap.appendChild(table);
+
+    var outerWrap = el("div", { class: "wwx-dt-scroll-outer" });
+    outerWrap.appendChild(scrollWrap);
+
+    var panel = el("div", {
+      class: "wwx-dt-panel",
+      role: tabId ? "tabpanel" : null,
+      id: tabpanelId,
+      "aria-labelledby": tabId || null,
+      hidden: isActive ? null : ""
+    });
+    panel.appendChild(outerWrap);
+    return panel;
+  }
+
+  function buildTabs(root, categories, panels) {
+    var tablist = el("div", { class: "wwx-dt-tabs", role: "tablist" });
+    var tabs = categories.map(function (cat, index) {
+      var tab = el(
+        "button",
+        {
+          type: "button",
+          class: "wwx-dt-tab",
+          role: "tab",
+          id: cat.tabId,
+          "aria-selected": index === 0 ? "true" : "false",
+          "aria-controls": cat.panelId,
+          tabindex: index === 0 ? "0" : "-1"
+        },
+        escapeHtml(cat.label || "")
+      );
+      tablist.appendChild(tab);
+      return tab;
+    });
+
+    function activate(index, focus) {
+      tabs.forEach(function (tab, i) {
+        var active = i === index;
+        tab.setAttribute("aria-selected", active ? "true" : "false");
+        tab.tabIndex = active ? 0 : -1;
+        panels[i].hidden = !active;
+      });
+      if (focus) tabs[index].focus();
+    }
+
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener("click", function () {
+        activate(index, false);
+      });
+      tab.addEventListener("keydown", function (e) {
+        var lastIndex = tabs.length - 1;
+        var next = null;
+        if (e.key === "ArrowRight") next = index === lastIndex ? 0 : index + 1;
+        else if (e.key === "ArrowLeft") next = index === 0 ? lastIndex : index - 1;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = lastIndex;
+        if (next !== null) {
+          e.preventDefault();
+          activate(next, true);
+        }
+      });
+    });
+
+    root.appendChild(tablist);
+  }
+
+  // ---------------------------------------------------------------------
+  // Full component render
+  // ---------------------------------------------------------------------
+  function render(target, config) {
+    var host = typeof target === "string" ? document.querySelector(target) : target;
+    if (!host) throw new Error("WWXDynamicTable: target element not found");
+    if (!config || !config.columns || !config.columns.length) {
+      throw new Error("WWXDynamicTable: config.columns is required");
+    }
+
+    host.innerHTML = "";
+    host.classList.add("wwx-dt");
+    var mobileMode = config.mobileMode === "cards" ? "cards" : "scroll";
+    host.setAttribute("data-mobile-mode", mobileMode);
+    if (config.rtl === false) {
+      host.setAttribute("dir", "ltr");
+    } else if (config.rtl === true) {
+      host.setAttribute("dir", "rtl");
+    }
+    host.setAttribute("role", "region");
+    if (config.heading && config.heading.text) {
+      host.setAttribute("aria-label", config.heading.text);
+    }
+
+    if (config.heading && config.heading.text) {
+      var level = ["h1", "h2", "h3"].indexOf(config.heading.level) !== -1 ? config.heading.level : "h2";
+      host.appendChild(el(level, { class: "wwx-dt-heading" }, escapeHtml(config.heading.text)));
+    }
+    if (config.subheading) {
+      host.appendChild(el("p", { class: "wwx-dt-subheading" }, escapeHtml(config.subheading)));
+    }
+    if (config.sourceLine) {
+      host.appendChild(el("p", { class: "wwx-dt-source" }, escapeHtml(config.sourceLine)));
+    }
+
+    var uid = nextId("wwx-dt");
+    var categoriesInput = config.categories && config.categories.length ? config.categories : [{ label: null, rows: config.rows || [] }];
+    var useTabs = categoriesInput.length > 1;
+
+    var categories = categoriesInput.map(function (cat, index) {
+      return {
+        label: cat.label,
+        rows: cat.rows || [],
+        tabId: uid + "-tab-" + index,
+        panelId: uid + "-panel-" + index
+      };
+    });
+
+    var panels = categories.map(function (cat, index) {
+      return buildTable(config, cat.rows, cat.panelId, useTabs ? cat.tabId : null, index === 0);
+    });
+
+    if (useTabs) {
+      buildTabs(host, categories, panels);
+    }
+    panels.forEach(function (panel) {
+      host.appendChild(panel);
+    });
+
+    if (config.disclaimer || config.cta) {
+      var footer = el("div", { class: "wwx-dt-footer" });
+      if (config.disclaimer) {
+        footer.appendChild(el("div", { class: "wwx-dt-disclaimer" }, sanitizeHtml(config.disclaimer)));
+      }
+      if (config.cta && config.cta.text && config.cta.href) {
+        var target = config.cta.target === "_blank" ? "_blank" : "_self";
+        var rel = target === "_blank" ? ' rel="noopener noreferrer"' : "";
+        footer.appendChild(
+          el(
+            "p",
+            { class: "wwx-dt-cta" },
+            '<a class="wwx-dt-btn wwx-dt-btn--primary" href="' +
+              escapeHtml(config.cta.href) +
+              '" target="' +
+              target +
+              '"' +
+              rel +
+              ">" +
+              escapeHtml(config.cta.text) +
+              "</a>"
+          )
+        );
+      }
+      host.appendChild(footer);
+    }
+
+    return { destroy: function () { host.innerHTML = ""; } };
+  }
+
+  function autoInit(root) {
+    var scope = root || document;
+    var nodes = scope.querySelectorAll("[data-wwx-dynamic-table]");
+    nodes.forEach(function (node) {
+      if (node.getAttribute("data-wwx-initialized")) return;
+      var config = null;
+      var configScript = node.querySelector('script[type="application/json"]');
+      if (configScript) {
+        try {
+          config = JSON.parse(configScript.textContent);
+        } catch (e) {
+          console.error("WWXDynamicTable: invalid JSON config", e, node);
+          return;
+        }
+      } else if (node.getAttribute("data-config")) {
+        try {
+          config = JSON.parse(node.getAttribute("data-config"));
+        } catch (e) {
+          console.error("WWXDynamicTable: invalid data-config JSON", e, node);
+          return;
+        }
+      }
+      if (!config) return;
+      node.setAttribute("data-wwx-initialized", "true");
+      render(node, config);
+    });
+  }
+
+  var WWXDynamicTable = {
+    render: render,
+    autoInit: autoInit
+  };
+
+  global.WWXDynamicTable = WWXDynamicTable;
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () {
+        autoInit();
+      });
+    } else {
+      autoInit();
+    }
+  }
+})(typeof window !== "undefined" ? window : this);

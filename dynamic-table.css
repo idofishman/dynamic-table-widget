@@ -1,0 +1,322 @@
+/*
+ * WWX Dynamic Table — default styles
+ * All visual decisions are exposed as CSS custom properties (design tokens).
+ * Override them from the host site's stylesheet to match the live Design System —
+ * do not fork this file to re-skin the component.
+ */
+
+.wwx-dt {
+  --wwx-dt-font: inherit;
+  --wwx-dt-text: #1a1a1a;
+  --wwx-dt-muted: #6b6b6b;
+  --wwx-dt-border: #dcdcdc;
+  --wwx-dt-header-bg: #f4f5f7;
+  --wwx-dt-row-bg: #ffffff;
+  --wwx-dt-row-bg-alt: #fafafa;
+  --wwx-dt-focus-ring: #1a56db;
+  --wwx-dt-radius: 8px;
+  --wwx-dt-gap: 12px;
+  --wwx-dt-cell-padding-y: 14px;
+  --wwx-dt-cell-padding-x: 16px;
+  --wwx-dt-cell-min-width: 130px;
+
+  --wwx-dt-positive: #157a45;
+  --wwx-dt-negative: #c8102e;
+  --wwx-dt-neutral: #5f6368;
+
+  --wwx-dt-badge-success-bg: #e6f4ea;
+  --wwx-dt-badge-success-text: #0b5c31;
+  --wwx-dt-badge-warning-bg: #fff4e5;
+  --wwx-dt-badge-warning-text: #8a5a00;
+  --wwx-dt-badge-danger-bg: #fde8e8;
+  --wwx-dt-badge-danger-text: #c8102e;
+  --wwx-dt-badge-info-bg: #e8f0fe;
+  --wwx-dt-badge-info-text: #1a56db;
+  --wwx-dt-badge-neutral-bg: #eeeeee;
+  --wwx-dt-badge-neutral-text: #4a4a4a;
+
+  --wwx-dt-btn-primary-bg: #1a56db;
+  --wwx-dt-btn-primary-text: #ffffff;
+  --wwx-dt-btn-secondary-bg: #eef1f6;
+  --wwx-dt-btn-secondary-text: #1a1a1a;
+  --wwx-dt-btn-outline-border: #1a56db;
+  --wwx-dt-btn-outline-text: #1a56db;
+
+  --wwx-dt-mobile-breakpoint: 767px;
+
+  font-family: var(--wwx-dt-font);
+  color: var(--wwx-dt-text);
+}
+
+.wwx-dt * {
+  box-sizing: border-box;
+}
+
+/* ---------- Header block (all optional) ---------- */
+
+.wwx-dt-heading {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.wwx-dt-subheading {
+  margin: 0 0 var(--wwx-dt-gap);
+  color: var(--wwx-dt-muted);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.wwx-dt-source {
+  margin: 0 0 var(--wwx-dt-gap);
+  color: var(--wwx-dt-muted);
+  font-size: 0.8125rem;
+}
+
+/* ---------- Category tabs ---------- */
+
+.wwx-dt-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: var(--wwx-dt-gap);
+  border-bottom: 1px solid var(--wwx-dt-border);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.wwx-dt-tab {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--wwx-dt-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.wwx-dt-tab[aria-selected="true"] {
+  color: var(--wwx-dt-text);
+  border-bottom-color: var(--wwx-dt-focus-ring);
+}
+
+.wwx-dt-tab:focus-visible,
+.wwx-dt a:focus-visible,
+.wwx-dt button:focus-visible {
+  outline: 2px solid var(--wwx-dt-focus-ring);
+  outline-offset: 2px;
+}
+
+.wwx-dt-panel[hidden] {
+  display: none;
+}
+
+/* ---------- Table (desktop + mobile "scroll" mode) ---------- */
+
+/* Border/radius live on a static outer wrapper, not the scrolling one — a
+   scroll container clipping rounded corners around sticky-positioned cells
+   is unreliable across browsers and lets a rectangular sliver of the table
+   bleed past the curve. This wrapper never scrolls, so its clip is exact. */
+.wwx-dt-scroll-outer {
+  border: 1px solid var(--wwx-dt-border);
+  border-radius: var(--wwx-dt-radius);
+  overflow: hidden;
+}
+
+.wwx-dt-scroll {
+  overflow-x: auto;
+}
+
+.wwx-dt-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.wwx-dt-table th,
+.wwx-dt-table td {
+  padding: var(--wwx-dt-cell-padding-y) var(--wwx-dt-cell-padding-x);
+  text-align: start;
+  border-bottom: 1px solid var(--wwx-dt-border);
+  vertical-align: top;
+  overflow-wrap: break-word;
+  min-width: var(--wwx-dt-cell-min-width, 130px);
+}
+
+.wwx-dt-table thead th {
+  background: var(--wwx-dt-header-bg);
+  font-weight: 700;
+  font-size: 0.875rem;
+  position: sticky;
+  top: 0;
+}
+
+.wwx-dt-table tbody tr:nth-child(odd) {
+  background: var(--wwx-dt-row-bg);
+}
+
+.wwx-dt-table tbody tr:nth-child(even) {
+  background: var(--wwx-dt-row-bg-alt);
+}
+
+.wwx-dt-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* First column stays visible while the table scrolls horizontally. */
+.wwx-dt[data-mobile-mode="scroll"] .wwx-dt-table th:first-child,
+.wwx-dt[data-mobile-mode="scroll"] .wwx-dt-table td:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  box-shadow: -1px 0 0 var(--wwx-dt-border) inset;
+}
+
+.wwx-dt[data-mobile-mode="scroll"] .wwx-dt-table thead th:first-child {
+  z-index: 2;
+  background: var(--wwx-dt-header-bg);
+}
+
+.wwx-dt[data-mobile-mode="scroll"] .wwx-dt-table tbody td:first-child {
+  background: inherit;
+}
+
+.wwx-dt-cell-label {
+  display: none;
+}
+
+.wwx-dt-empty {
+  color: var(--wwx-dt-muted);
+}
+
+/* ---------- Cell content types ---------- */
+
+.wwx-dt-number--positive { color: var(--wwx-dt-positive); font-weight: 600; }
+.wwx-dt-number--negative { color: var(--wwx-dt-negative); font-weight: 600; }
+.wwx-dt-number--neutral  { color: var(--wwx-dt-neutral); font-weight: 600; }
+
+.wwx-dt-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.wwx-dt-badge--success { background: var(--wwx-dt-badge-success-bg); color: var(--wwx-dt-badge-success-text); }
+.wwx-dt-badge--warning { background: var(--wwx-dt-badge-warning-bg); color: var(--wwx-dt-badge-warning-text); }
+.wwx-dt-badge--danger  { background: var(--wwx-dt-badge-danger-bg);  color: var(--wwx-dt-badge-danger-text); }
+.wwx-dt-badge--info    { background: var(--wwx-dt-badge-info-bg);    color: var(--wwx-dt-badge-info-text); }
+.wwx-dt-badge--neutral { background: var(--wwx-dt-badge-neutral-bg); color: var(--wwx-dt-badge-neutral-text); }
+
+.wwx-dt-btn {
+  display: inline-block;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.wwx-dt-btn--primary   { background: var(--wwx-dt-btn-primary-bg); color: var(--wwx-dt-btn-primary-text); }
+.wwx-dt-btn--secondary { background: var(--wwx-dt-btn-secondary-bg); color: var(--wwx-dt-btn-secondary-text); }
+.wwx-dt-btn--outline    {
+  background: transparent;
+  color: var(--wwx-dt-btn-outline-text);
+  border-color: var(--wwx-dt-btn-outline-border);
+}
+
+.wwx-dt-richtext a,
+.wwx-dt-table a:not(.wwx-dt-btn) {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* ---------- Footer block (disclaimer / CTA) ---------- */
+
+.wwx-dt-footer {
+  margin-top: var(--wwx-dt-gap);
+}
+
+.wwx-dt-disclaimer {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--wwx-dt-muted);
+  margin: 0 0 var(--wwx-dt-gap);
+}
+
+.wwx-dt-cta {
+  margin-top: 4px;
+}
+
+/* ---------- Mobile: card mode ---------- */
+
+@media (max-width: 767px) {
+  .wwx-dt[data-mobile-mode="cards"] .wwx-dt-scroll-outer {
+    border: none;
+    overflow: visible;
+  }
+
+  .wwx-dt[data-mobile-mode="cards"] .wwx-dt-scroll {
+    overflow-x: visible;
+  }
+
+  .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table {
+    display: block;
+  }
+
+  .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table thead {
+    /* Kept in the DOM for AT/SEO, hidden visually — cards repeat the label per cell instead. */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table tbody,
+  .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table tr {
+    display: block;
+    width: 100%;
+  }
+
+  .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table tr {
+    margin-bottom: var(--wwx-dt-gap);
+    border: 1px solid var(--wwx-dt-border);
+    border-radius: var(--wwx-dt-radius);
+    overflow: hidden;
+  }
+
+  .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table td {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: auto;
+    min-width: 0;
+  }
+
+  .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table td:first-child {
+    background: var(--wwx-dt-header-bg);
+    font-weight: 700;
+  }
+
+  .wwx-dt[data-mobile-mode="cards"] .wwx-dt-cell-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--wwx-dt-muted);
+  }
+
+  .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table td:first-child .wwx-dt-cell-label {
+    color: var(--wwx-dt-muted);
+  }
+}
