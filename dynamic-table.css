@@ -5,8 +5,10 @@
  * do not fork this file to re-skin the component.
  */
 
+@import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&display=swap');
+
 .wwx-dt {
-  --wwx-dt-font: inherit;
+  --wwx-dt-font: "Assistant", Arial, sans-serif;
   --wwx-dt-text: #1a1a1a;
   --wwx-dt-muted: #6b6b6b;
   --wwx-dt-border: #dcdcdc;
@@ -77,6 +79,7 @@
 /* ---------- Category tabs ---------- */
 
 .wwx-dt-tabs {
+  position: relative;
   display: flex;
   gap: 4px;
   margin-bottom: var(--wwx-dt-gap);
@@ -89,7 +92,6 @@
   appearance: none;
   background: transparent;
   border: none;
-  border-bottom: 3px solid transparent;
   padding: 10px 16px;
   font: inherit;
   font-weight: 600;
@@ -101,7 +103,19 @@
 
 .wwx-dt-tab[aria-selected="true"] {
   color: var(--wwx-dt-text);
-  border-bottom-color: var(--wwx-dt-focus-ring);
+}
+
+/* A single indicator that slides between tabs, positioned in physical px
+   (offsetLeft/offsetWidth from JS) rather than logical start/end — those
+   measurements are always left-based regardless of RTL, so this must match. */
+.wwx-dt-tab-indicator {
+  position: absolute;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--wwx-dt-focus-ring);
+  transition: left 0.25s ease, width 0.25s ease;
+  pointer-events: none;
 }
 
 .wwx-dt-tab:focus-visible,
@@ -299,6 +313,8 @@
   .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table td {
     display: flex;
     flex-direction: column;
+    align-items: center;
+    text-align: center;
     gap: 2px;
     width: auto;
     min-width: 0;

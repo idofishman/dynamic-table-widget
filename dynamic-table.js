@@ -221,6 +221,7 @@
 
   function buildTabs(root, categories, panels) {
     var tablist = el("div", { class: "wwx-dt-tabs", role: "tablist" });
+    var indicator = el("span", { class: "wwx-dt-tab-indicator", "aria-hidden": "true" });
     var tabs = categories.map(function (cat, index) {
       var tab = el(
         "button",
@@ -238,6 +239,17 @@
       tablist.appendChild(tab);
       return tab;
     });
+    tablist.appendChild(indicator);
+
+    function moveIndicator(index) {
+      var tab = tabs[index];
+      // offsetLeft/offsetWidth are always physical (left-based) px, matching
+      // the indicator's own `left`/`width` regardless of RTL vs LTR.
+      indicator.style.left = tab.offsetLeft + "px";
+      indicator.style.width = tab.offsetWidth + "px";
+    }
+
+    var activeIndex = 0;
 
     function activate(index, focus) {
       tabs.forEach(function (tab, i) {
@@ -246,6 +258,8 @@
         tab.tabIndex = active ? 0 : -1;
         panels[i].hidden = !active;
       });
+      activeIndex = index;
+      moveIndicator(index);
       if (focus) tabs[index].focus();
     }
 
@@ -268,6 +282,27 @@
     });
 
     root.appendChild(tablist);
+
+    moveIndicator(activeIndex);
+    // Tab positions can shift from more than just a window resize — a web
+    // font finishing its async load, or surrounding content changing height
+    // and toggling a scrollbar, both reflow the tab list without firing a
+    // resize event. ResizeObserver catches any of those; the two listeners
+    // below are just cheap, harmless backstops where it isn't available.
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(function () {
+        moveIndicator(activeIndex);
+      }).observe(tablist);
+    } else {
+      window.addEventListener("resize", function () {
+        moveIndicator(activeIndex);
+      });
+    }
+    if (typeof document !== "undefined" && document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        moveIndicator(activeIndex);
+      });
+    }
   }
 
   // ---------------------------------------------------------------------
