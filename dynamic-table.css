@@ -162,9 +162,15 @@
   min-width: var(--wwx-dt-cell-min-width, 130px);
 }
 
+/* Explicit rather than relying on the browser's default bold/center th
+   styling — a host page's own CSS reset (e.g. `th,td{font-weight:normal}`,
+   very common) would otherwise silently undo it for this row header too. */
+.wwx-dt-table th {
+  font-weight: 700;
+}
+
 .wwx-dt-table thead th {
   background: var(--wwx-dt-header-bg);
-  font-weight: 700;
   font-size: 0.875rem;
   position: sticky;
   top: 0;
@@ -178,6 +184,7 @@
   background: var(--wwx-dt-row-bg-alt);
 }
 
+.wwx-dt-table tbody tr:last-child th,
 .wwx-dt-table tbody tr:last-child td {
   border-bottom: none;
 }
@@ -196,12 +203,26 @@
   background: var(--wwx-dt-header-bg);
 }
 
-.wwx-dt[data-mobile-mode="scroll"] .wwx-dt-table tbody td:first-child {
+/* The row header (first column, tbody) is a <th> now, not a <td> — keep
+   matching both so its sticky background still tracks the row's stripe. */
+.wwx-dt[data-mobile-mode="scroll"] .wwx-dt-table tbody tr > :first-child {
   background: inherit;
 }
 
 .wwx-dt-cell-label {
   display: none;
+}
+
+/* Standard visually-hidden technique: stays in the accessibility tree
+   (unlike display:none) but takes up no visual space. clip-path is the
+   non-deprecated replacement for the old `clip: rect()` trick. */
+.wwx-dt-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .wwx-dt-empty {
@@ -291,7 +312,7 @@
     width: 1px;
     height: 1px;
     overflow: hidden;
-    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
   }
 
   .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table tbody,
@@ -311,6 +332,7 @@
     margin-bottom: 0;
   }
 
+  .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table th,
   .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table td {
     display: flex;
     flex-direction: column;
@@ -321,19 +343,15 @@
     min-width: 0;
   }
 
-  .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table td:first-child {
+  /* Row header (first column) is a <th> now, not a <td> — match both. */
+  .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table tr > :first-child {
     background: var(--wwx-dt-header-bg);
-    font-weight: 700;
   }
 
   .wwx-dt[data-mobile-mode="cards"] .wwx-dt-cell-label {
     display: block;
     font-size: 0.75rem;
     font-weight: 600;
-    color: var(--wwx-dt-muted);
-  }
-
-  .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table td:first-child .wwx-dt-cell-label {
     color: var(--wwx-dt-muted);
   }
 }

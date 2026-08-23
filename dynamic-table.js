@@ -167,7 +167,7 @@
   // ---------------------------------------------------------------------
   // Table + panel building
   // ---------------------------------------------------------------------
-  function buildTable(config, rows, tabpanelId, tabId, isActive) {
+  function buildTable(config, rows, tabpanelId, tabId, isActive, captionText) {
     var columns = config.columns || [];
 
     var thead = el("thead");
@@ -185,20 +185,29 @@
     var tbody = el("tbody");
     rows.forEach(function (row) {
       var tr = el("tr");
-      columns.forEach(function (col) {
+      columns.forEach(function (col, colIndex) {
         var cell = row.cells ? row.cells[col.id] : null;
         var content = renderCellContent(col, cell);
-        var td = el("td", { style: col.align ? "text-align:" + col.align : null });
-        td.appendChild(el("span", { class: "wwx-dt-cell-label" }, escapeHtml(col.label || "")));
+        // The first column identifies the row (e.g. a track/plan name), so it
+        // doubles as a row header — screen readers then announce it together
+        // with the column header for every other cell in that row.
+        var isRowHeader = colIndex === 0;
+        var attrs = { style: col.align ? "text-align:" + col.align : null };
+        if (isRowHeader) attrs.scope = "row";
+        var cellEl = el(isRowHeader ? "th" : "td", attrs);
+        cellEl.appendChild(el("span", { class: "wwx-dt-cell-label" }, escapeHtml(col.label || "")));
         if (content) {
-          td.insertAdjacentHTML("beforeend", content);
+          cellEl.insertAdjacentHTML("beforeend", content);
         }
-        tr.appendChild(td);
+        tr.appendChild(cellEl);
       });
       tbody.appendChild(tr);
     });
 
     var table = el("table", { class: "wwx-dt-table" });
+    if (captionText) {
+      table.appendChild(el("caption", { class: "wwx-dt-visually-hidden" }, escapeHtml(captionText)));
+    }
     table.appendChild(thead);
     table.appendChild(tbody);
 
@@ -213,6 +222,10 @@
       role: tabId ? "tabpanel" : null,
       id: tabpanelId,
       "aria-labelledby": tabId || null,
+      // Focusable so keyboard users can move straight into panel content
+      // after activating its tab, per the WAI-ARIA Tabs authoring practice —
+      // without it, focus would otherwise skip past the panel entirely.
+      tabindex: tabId ? "0" : null,
       hidden: isActive ? null : ""
     });
     panel.appendChild(outerWrap);
@@ -324,9 +337,19 @@
     } else if (config.rtl === true) {
       host.setAttribute("dir", "rtl");
     }
-    host.setAttribute("role", "region");
-    if (config.heading && config.heading.text) {
-      host.setAttribute("aria-label", config.heading.text);
+    if (config.lang) {
+      // Lets a screen reader switch pronunciation rules when this table's
+      // content language differs from the host page's declared `lang`.
+      host.setAttribute("lang", config.lang);
+    }
+    var headingText = config.heading && config.heading.text;
+    var regionLabel = headingText || config.ariaLabel;
+    if (regionLabel) {
+      // Only claim the "region" landmark when it can actually be named —
+      // an unlabeled region is worse than no landmark at all for screen
+      // reader users scanning a page's landmark list.
+      host.setAttribute("role", "region");
+      host.setAttribute("aria-label", regionLabel);
     }
 
     if (config.heading && config.heading.text) {
@@ -354,7 +377,11 @@
     });
 
     var panels = categories.map(function (cat, index) {
-      return buildTable(config, cat.rows, cat.panelId, useTabs ? cat.tabId : null, index === 0);
+      // A visually-hidden <caption> gives each <table> its own accessible
+      // name, independent of the "region" landmark above it — needed when
+      // there's no heading, and disambiguates each tab's table when there is.
+      var captionText = headingText && cat.label ? headingText + " – " + cat.label : headingText || cat.label || null;
+      return buildTable(config, cat.rows, cat.panelId, useTabs ? cat.tabId : null, index === 0, captionText);
     });
 
     if (useTabs) {

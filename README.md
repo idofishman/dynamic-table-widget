@@ -55,6 +55,8 @@ WWXDynamicTable.render(document.getElementById("table-1"), config);
   subheading?: string,                                      // optional sub-heading (plain text)
   sourceLine?: string,                                      // optional source/date line (plain text)
   rtl?: boolean,                                             // default: inherit page direction; true/false forces dir
+  lang?: string,                                             // BCP-47 tag (e.g. "he"); set when this table's language differs from the host page's
+  ariaLabel?: string,                                        // accessible name for the table region when there's no `heading` to use instead
   mobileMode: "scroll" | "cards",                            // per-component mobile behavior
 
   columns: [
@@ -132,13 +134,25 @@ The choice is per-component (set wherever the config is authored, passed as
 
 ## 5. Accessibility
 
-- Header/data association: the table stays a real `<table>` with `<th scope="col">`
-  in **both** mobile modes (in card mode the `<thead>` is visually hidden but
-  stays in the DOM/accessibility tree; the label instead appears as visible
-  text inside every card cell, so the label–value relationship survives for
+- Header/data association: every row's first column renders as `<th scope="row">`
+  (it's the row's identifying label — a track/plan name), and every column
+  header is `<th scope="col">`, so a screen reader announces both the column
+  *and* row header for any data cell, not just the column. This holds in
+  **both** mobile modes (in card mode the `<thead>` is visually hidden but
+  stays in the DOM/accessibility tree; each cell's label instead appears as
+  visible text inside the card, so the label–value relationship survives for
   screen reader users).
+- Each `<table>` gets a visually-hidden `<caption>` (built from the heading
+  text and, when tabs are present, the active category's label) so the table
+  has its own accessible name independent of any surrounding landmark.
+- The table only becomes an ARIA `region` landmark, with `aria-label`, when
+  it actually has a name to give it (`heading.text` or `ariaLabel`) — an
+  unlabeled landmark is worse for screen reader users scanning a page's
+  landmark list than no landmark at all, so we skip it rather than guess.
 - Category tabs implement the full WAI-ARIA Tabs pattern: `role="tablist"`/`"tab"`/`"tabpanel"`,
-  roving `tabindex`, and Arrow/Home/End keyboard navigation.
+  roving `tabindex`, Arrow/Home/End keyboard navigation, and a focusable
+  (`tabindex="0"`) panel so keyboard users can move straight into its content
+  after activating a tab.
 - All interactive cell types (`link`, `email`, `phone`, `button`) render as
   real, keyboard-focusable `<a>` elements with a visible focus ring.
 - Sentiment/tone colors (`number`, `badge`) are never the only signal — pair
