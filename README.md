@@ -61,7 +61,8 @@ WWXDynamicTable.render(document.getElementById("table-1"), config);
 
   columns: [
     { id: string, label: string, type: ColumnType, align?: "start" | "center" | "end",
-      tooltip?: string }   // optional plain-text explanation, shown from an (i) icon next to the label
+      tooltip?: string,    // optional plain-text explanation, shown from an (i) icon next to the label
+      hideLabel?: boolean } // label read by screen readers only (e.g. a button column); never leave label empty
   ],
   tooltipButtonLabel?: string,  // accessible name of the (i) button; default "מידע נוסף" for Hebrew, else "More info"
 
@@ -99,9 +100,16 @@ cells are allowed and never break the layout.
 Set `tooltip` on a column to add an (i) icon after its header label. The
 text shows on mouse hover, on keyboard focus, and on tap (tap again or tap
 elsewhere to close); Escape closes it. It is plain text and is escaped.
+Accessibility (WAI-ARIA APG tooltip pattern, WCAG 2.2 AA): the icon is a
+real `<button>` named "מידע נוסף: <column>" (or "More info: <column>", or
+`tooltipButtonLabel`), the text is its `aria-describedby` description so
+screen readers read it on focus, the target is 24x24px (SC 2.5.8), and the
+bubble stays open while hovered and closes with Escape (SC 1.4.13).
+
 In `cards` mobile mode the icon moves to each card's column label, since the
-table header is hidden there. The bubble is `position: fixed`, so the
-table's scroll container never clips it, and it flips above the icon when
+table header is hidden there. The bubble renders in the browser's popover
+top layer (falling back to `position: fixed`), so no scroll container or
+sticky header cell can clip or cover it, and it flips above the icon when
 there's no room below. Colors: `--wwx-dt-tip-icon`, `--wwx-dt-tip-icon-hover`,
 `--wwx-dt-tip-bg`, `--wwx-dt-tip-text`.
 

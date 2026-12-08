@@ -178,6 +178,12 @@
 
   var openTip = null;
 
+  // The popover top layer renders above every stacking context and overflow
+  // clip on the page. Without it, sticky header cells (each one its own
+  // stacking context) paint over a bubble that extends past its own cell.
+  var SUPPORTS_POPOVER =
+    typeof HTMLElement !== "undefined" && Object.prototype.hasOwnProperty.call(HTMLElement.prototype, "popover");
+
   function positionTip(tip) {
     var button = tip.button;
     var bubble = tip.bubble;
@@ -207,17 +213,29 @@
   function showTip(tip) {
     if (openTip && openTip !== tip) hideTip(openTip);
     clearTimeout(tip.hideTimer);
-    if (!tip.bubble.hidden) return;
-    tip.bubble.hidden = false;
-    tip.button.setAttribute("aria-expanded", "true");
+    if (tip.open) return;
+    tip.open = true;
+    if (SUPPORTS_POPOVER) {
+      tip.bubble.showPopover();
+    } else {
+      tip.bubble.hidden = false;
+    }
+    tip.button.classList.add("is-active");
     positionTip(tip);
     openTip = tip;
   }
 
   function hideTip(tip) {
     clearTimeout(tip.hideTimer);
-    tip.bubble.hidden = true;
-    tip.button.setAttribute("aria-expanded", "false");
+    if (tip.open) {
+      if (SUPPORTS_POPOVER) {
+        tip.bubble.hidePopover();
+      } else {
+        tip.bubble.hidden = true;
+      }
+    }
+    tip.open = false;
+    tip.button.classList.remove("is-active");
     tip.pinned = false;
     if (openTip === tip) openTip = null;
   }
@@ -264,16 +282,28 @@
         type: "button",
         class: "wwx-dt-tip-btn",
         "aria-label": columnLabel ? buttonLabel + ": " + columnLabel : buttonLabel,
-        "aria-describedby": bubbleId,
-        "aria-expanded": "false"
+        // Tooltip pattern (WAI-ARIA APG): the text is the button's
+        // description, announced on focus; no aria-expanded, since nothing
+        // is disclosed into the reading order.
+        "aria-describedby": bubbleId
       },
       INFO_ICON
     );
-    var bubble = el("span", { class: "wwx-dt-tip-bubble", role: "tooltip", id: bubbleId, hidden: "" }, escapeHtml(text));
+    var bubble = el(
+      "span",
+      {
+        class: "wwx-dt-tip-bubble",
+        role: "tooltip",
+        id: bubbleId,
+        popover: SUPPORTS_POPOVER ? "manual" : null,
+        hidden: SUPPORTS_POPOVER ? null : ""
+      },
+      escapeHtml(text)
+    );
     wrap.appendChild(button);
     wrap.appendChild(bubble);
 
-    var tip = { wrap: wrap, button: button, bubble: bubble, pinned: false, hovered: false, hideTimer: null };
+    var tip = { wrap: wrap, button: button, bubble: bubble, pinned: false, hovered: false, open: false, hideTimer: null };
     wrap.addEventListener("mouseenter", function () {
       tip.hovered = true;
       showTip(tip);
@@ -317,10 +347,14 @@
     var thead = el("thead");
     var headRow = el("tr");
     columns.forEach(function (col) {
+      // hideLabel keeps a column name for screen readers (an empty <th>
+      // fails WCAG 1.3.1) while showing nothing, e.g. over a button column.
       var th = el(
         "th",
         { scope: "col", style: col.align ? "text-align:" + col.align : null },
-        escapeHtml(col.label || "")
+        col.hideLabel
+          ? '<span class="wwx-dt-visually-hidden">' + escapeHtml(col.label || "") + "</span>"
+          : escapeHtml(col.label || "")
       );
       if (col.tooltip) {
         th.appendChild(buildTip(col.tooltip, col.label, buttonLabel));
@@ -342,7 +376,11 @@
         var attrs = { style: col.align ? "text-align:" + col.align : null };
         if (isRowHeader) attrs.scope = "row";
         var cellEl = el(isRowHeader ? "th" : "td", attrs);
-        var cellLabel = el("span", { class: "wwx-dt-cell-label" }, escapeHtml(col.label || ""));
+        var cellLabel = el(
+          "span",
+          { class: col.hideLabel ? "wwx-dt-cell-label wwx-dt-cell-label--hidden" : "wwx-dt-cell-label" },
+          escapeHtml(col.label || "")
+        );
         // Card mode hides <thead>, so each card's own label carries the tooltip.
         if (col.tooltip) cellLabel.appendChild(buildTip(col.tooltip, col.label, buttonLabel));
         cellEl.appendChild(cellLabel);
