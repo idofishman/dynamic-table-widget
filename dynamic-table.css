@@ -50,6 +50,11 @@
   --wwx-dt-btn-outline-border: #1a56db;
   --wwx-dt-btn-outline-text: #1a56db;
 
+  --wwx-dt-tip-icon: #5f6368;
+  --wwx-dt-tip-icon-hover: #1a56db;
+  --wwx-dt-tip-bg: #1f2937;
+  --wwx-dt-tip-text: #ffffff;
+
   font-family: var(--wwx-dt-font);
   color: var(--wwx-dt-text);
 }
@@ -277,6 +282,72 @@
   text-decoration: underline;
 }
 
+/* ---------- Column info tooltip ---------- */
+
+.wwx-dt-tip {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-inline-start: 6px;
+}
+
+.wwx-dt-tip-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  margin: -2px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--wwx-dt-tip-icon);
+  cursor: help;
+  line-height: 0;
+}
+
+.wwx-dt-tip-btn:hover,
+.wwx-dt-tip-btn[aria-expanded="true"] {
+  color: var(--wwx-dt-tip-icon-hover);
+}
+
+/* Fixed, not absolute: the table sits inside overflow containers that would
+   clip an absolutely positioned bubble. JS sets left/top from the button. */
+.wwx-dt-tip-bubble {
+  position: fixed;
+  z-index: 1000;
+  width: max-content;
+  max-width: 280px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--wwx-dt-tip-bg);
+  color: var(--wwx-dt-tip-text);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: start;
+  white-space: normal;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.wwx-dt-tip-bubble[hidden] {
+  display: none;
+}
+
+.wwx-dt-tip-bubble::before {
+  content: "";
+  position: absolute;
+  left: var(--wwx-dt-tip-arrow-x, 50%);
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+.wwx-dt-tip-bubble[data-placement="below"]::before { top: -4px; }
+.wwx-dt-tip-bubble[data-placement="above"]::before { bottom: -4px; }
+
+
 /* ---------- Footer block (disclaimer / CTA) ---------- */
 
 .wwx-dt-footer {
@@ -360,6 +431,12 @@
     background: var(--wwx-dt-header-bg);
   }
 
+  /* The visually-hidden <thead> must not keep a focusable (i) button —
+     each card's own label carries one instead. */
+  .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table thead .wwx-dt-tip {
+    display: none;
+  }
+
   .wwx-dt[data-mobile-mode="cards"] .wwx-dt-cell-label {
     display: block;
     font-size: 0.75rem;
@@ -421,6 +498,10 @@
 
     .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table tr > :first-child {
       background: var(--wwx-dt-header-bg);
+    }
+
+    .wwx-dt[data-mobile-mode="cards"] .wwx-dt-table thead .wwx-dt-tip {
+      display: none;
     }
 
     .wwx-dt[data-mobile-mode="cards"] .wwx-dt-cell-label {

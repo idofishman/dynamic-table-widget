@@ -165,10 +165,154 @@
   }
 
   // ---------------------------------------------------------------------
+  // Column info tooltips — an (i) button next to a column label that
+  // explains the column. Shown on hover, on keyboard focus and on tap;
+  // dismissable with Escape and hoverable itself (WCAG 1.4.13).
+  // ---------------------------------------------------------------------
+  var INFO_ICON =
+    '<svg class="wwx-dt-tip-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">' +
+    '<circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/>' +
+    '<circle cx="8" cy="4.75" r="1" fill="currentColor"/>' +
+    '<path d="M8 7.25v4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
+    "</svg>";
+
+  var openTip = null;
+
+  function positionTip(tip) {
+    var button = tip.button;
+    var bubble = tip.bubble;
+    var gap = 8;
+    var margin = 8;
+    var b = button.getBoundingClientRect();
+    var vw = document.documentElement.clientWidth;
+    var vh = document.documentElement.clientHeight;
+    bubble.style.maxWidth = Math.min(280, vw - margin * 2) + "px";
+    var w = bubble.offsetWidth;
+    var h = bubble.offsetHeight;
+    var left = b.left + b.width / 2 - w / 2;
+    left = Math.max(margin, Math.min(left, vw - w - margin));
+    var top = b.bottom + gap;
+    var placement = "below";
+    if (top + h > vh - margin && b.top - gap - h >= margin) {
+      top = b.top - gap - h;
+      placement = "above";
+    }
+    bubble.style.left = Math.round(left) + "px";
+    bubble.style.top = Math.round(top) + "px";
+    bubble.setAttribute("data-placement", placement);
+    // Arrow follows the button even when the bubble is clamped to the viewport.
+    bubble.style.setProperty("--wwx-dt-tip-arrow-x", Math.round(b.left + b.width / 2 - left) + "px");
+  }
+
+  function showTip(tip) {
+    if (openTip && openTip !== tip) hideTip(openTip);
+    clearTimeout(tip.hideTimer);
+    if (!tip.bubble.hidden) return;
+    tip.bubble.hidden = false;
+    tip.button.setAttribute("aria-expanded", "true");
+    positionTip(tip);
+    openTip = tip;
+  }
+
+  function hideTip(tip) {
+    clearTimeout(tip.hideTimer);
+    tip.bubble.hidden = true;
+    tip.button.setAttribute("aria-expanded", "false");
+    tip.pinned = false;
+    if (openTip === tip) openTip = null;
+  }
+
+  function scheduleHide(tip) {
+    if (tip.pinned) return;
+    clearTimeout(tip.hideTimer);
+    tip.hideTimer = setTimeout(function () {
+      hideTip(tip);
+    }, 120);
+  }
+
+  var tipListenersBound = false;
+  function bindGlobalTipListeners() {
+    if (tipListenersBound) return;
+    tipListenersBound = true;
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && openTip) hideTip(openTip);
+    });
+    document.addEventListener("click", function (e) {
+      if (openTip && !openTip.wrap.contains(e.target)) hideTip(openTip);
+    });
+    // The bubble is position:fixed (so table overflow can't clip it); keep it
+    // attached to its button while the page or the table scrolls.
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (openTip) positionTip(openTip);
+      },
+      true
+    );
+    window.addEventListener("resize", function () {
+      if (openTip) positionTip(openTip);
+    });
+  }
+
+  function buildTip(text, columnLabel, buttonLabel) {
+    bindGlobalTipListeners();
+    var bubbleId = nextId("wwx-dt-tip");
+    var wrap = el("span", { class: "wwx-dt-tip" });
+    var button = el(
+      "button",
+      {
+        type: "button",
+        class: "wwx-dt-tip-btn",
+        "aria-label": columnLabel ? buttonLabel + ": " + columnLabel : buttonLabel,
+        "aria-describedby": bubbleId,
+        "aria-expanded": "false"
+      },
+      INFO_ICON
+    );
+    var bubble = el("span", { class: "wwx-dt-tip-bubble", role: "tooltip", id: bubbleId, hidden: "" }, escapeHtml(text));
+    wrap.appendChild(button);
+    wrap.appendChild(bubble);
+
+    var tip = { wrap: wrap, button: button, bubble: bubble, pinned: false, hovered: false, hideTimer: null };
+    wrap.addEventListener("mouseenter", function () {
+      tip.hovered = true;
+      showTip(tip);
+    });
+    wrap.addEventListener("mouseleave", function () {
+      tip.hovered = false;
+      scheduleHide(tip);
+    });
+    button.addEventListener("focus", function () {
+      showTip(tip);
+    });
+    button.addEventListener("blur", function () {
+      if (!tip.hovered) hideTip(tip);
+    });
+    // Tap/click pins it open (touch screens have no hover); a second click closes it.
+    button.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (tip.pinned) {
+        hideTip(tip);
+      } else {
+        showTip(tip);
+        tip.pinned = true;
+      }
+    });
+    return wrap;
+  }
+
+  function tipButtonLabel(config) {
+    if (config.tooltipButtonLabel) return String(config.tooltipButtonLabel);
+    var lang = (config.lang || document.documentElement.lang || "").toLowerCase();
+    return lang.indexOf("he") === 0 || lang.indexOf("iw") === 0 ? "מידע נוסף" : "More info";
+  }
+
+  // ---------------------------------------------------------------------
   // Table + panel building
   // ---------------------------------------------------------------------
   function buildTable(config, rows, tabpanelId, tabId, isActive, captionText) {
     var columns = config.columns || [];
+    var buttonLabel = tipButtonLabel(config);
 
     var thead = el("thead");
     var headRow = el("tr");
@@ -178,6 +322,9 @@
         { scope: "col", style: col.align ? "text-align:" + col.align : null },
         escapeHtml(col.label || "")
       );
+      if (col.tooltip) {
+        th.appendChild(buildTip(col.tooltip, col.label, buttonLabel));
+      }
       headRow.appendChild(th);
     });
     thead.appendChild(headRow);
@@ -195,7 +342,10 @@
         var attrs = { style: col.align ? "text-align:" + col.align : null };
         if (isRowHeader) attrs.scope = "row";
         var cellEl = el(isRowHeader ? "th" : "td", attrs);
-        cellEl.appendChild(el("span", { class: "wwx-dt-cell-label" }, escapeHtml(col.label || "")));
+        var cellLabel = el("span", { class: "wwx-dt-cell-label" }, escapeHtml(col.label || ""));
+        // Card mode hides <thead>, so each card's own label carries the tooltip.
+        if (col.tooltip) cellLabel.appendChild(buildTip(col.tooltip, col.label, buttonLabel));
+        cellEl.appendChild(cellLabel);
         if (content) {
           cellEl.insertAdjacentHTML("beforeend", content);
         }

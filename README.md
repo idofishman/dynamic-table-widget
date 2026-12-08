@@ -60,8 +60,10 @@ WWXDynamicTable.render(document.getElementById("table-1"), config);
   mobileMode: "scroll" | "cards",                            // per-component mobile behavior
 
   columns: [
-    { id: string, label: string, type: ColumnType, align?: "start" | "center" | "end" }
+    { id: string, label: string, type: ColumnType, align?: "start" | "center" | "end",
+      tooltip?: string }   // optional plain-text explanation, shown from an (i) icon next to the label
   ],
+  tooltipButtonLabel?: string,  // accessible name of the (i) button; default "מידע נוסף" for Hebrew, else "More info"
 
   // Use `categories` when the table has tabs. Omit it (use `rows` instead)
   // for a table with no tabs. Every category must use the SAME `columns` above.
@@ -91,6 +93,17 @@ cells are allowed and never break the layout.
 | `button`   | `{ text, href, target?, style?: "primary"\|"secondary"\|"outline" }`        | One button per cell, styled from the same token set as the CTA button. |
 | `badge`    | `{ text, tone?: "success"\|"warning"\|"danger"\|"info"\|"neutral" }`        | Colors come from design tokens, never arbitrary hex — same rationale as `number.sentiment`. |
 | `empty`    | *(no fields)*                                                                | Explicit empty cell. |
+
+### Column tooltips
+
+Set `tooltip` on a column to add an (i) icon after its header label. The
+text shows on mouse hover, on keyboard focus, and on tap (tap again or tap
+elsewhere to close); Escape closes it. It is plain text and is escaped.
+In `cards` mobile mode the icon moves to each card's column label, since the
+table header is hidden there. The bubble is `position: fixed`, so the
+table's scroll container never clips it, and it flips above the icon when
+there's no room below. Colors: `--wwx-dt-tip-icon`, `--wwx-dt-tip-icon-hover`,
+`--wwx-dt-tip-bg`, `--wwx-dt-tip-text`.
 
 A cell may set its own `type` to override the column's declared type for that
 one row (rarely needed — normally every cell in a column shares the column's
