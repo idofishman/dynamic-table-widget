@@ -10,6 +10,13 @@
 <style>
   body { margin: 0; background: #ffffff; font-family: "Assistant", Arial, sans-serif; }
   main { max-width: 1140px; margin: 48px auto; padding: 0 20px; }
+  .css-spec { margin-top: 56px; }
+  .css-spec h2 { margin: 0 0 6px; color: #1f2c4d; font-size: 1.25rem; }
+  .css-spec p { margin: 0 0 14px; color: #5d5a61; font-size: 14px; }
+  .css-spec-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; border-radius: 12px 12px 0 0; background: #1f2c4d; color: #ffffff; font-size: 14px; }
+  .css-spec-bar button { padding: 6px 14px; border: 0; border-radius: 999px; background: #f4c93f; color: #2b150e; font: 600 14px "Assistant", Arial, sans-serif; cursor: pointer; }
+  .css-spec-bar button:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+  .css-spec pre { margin: 0; max-height: 640px; overflow: auto; padding: 16px; border-radius: 0 0 12px 12px; background: #f4f3fb; color: #1f2c4d; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   .demo-note { margin: 0 0 32px; padding: 10px 14px; border-radius: 8px; background: #f4f3fb; color: #423e58; font-size: 14px; }
 </style>
 </head>
@@ -17,6 +24,16 @@
 <main>
   <p class="demo-note">דמו: הטבלה הדינמית בעיצוב מנורה (בלוק C20). הנתונים לדוגמה בלבד.</p>
   <section id="menora-table" class="wwx-dt--menora"></section>
+
+  <section class="css-spec" aria-labelledby="css-spec-title">
+    <h2 id="css-spec-title">הגדרות ה-CSS</h2>
+    <p>טוענים את <code>menora-brand.css</code> אחרי <code>dynamic-table.css</code>, ומוסיפים לאלמנט של הטבלה את המחלקה <code>wwx-dt--menora</code>.</p>
+    <div class="css-spec-bar" dir="ltr">
+      <span>menora-brand.css</span>
+      <button type="button" id="copy-css">העתקה</button>
+    </div>
+    <pre dir="ltr" tabindex="0" aria-label="menora-brand.css"><code id="css-source">טוען…</code></pre>
+  </section>
 </main>
 <script src="dynamic-table.js"></script>
 <script>
@@ -515,6 +532,29 @@
     }
   };
   WWXDynamicTable.render("#menora-table", config);
+
+  // Show the exact stylesheet this page uses, so the spec can't drift from it.
+  var cssBox = document.getElementById("css-source");
+  var copyBtn = document.getElementById("copy-css");
+  fetch("menora-brand.css")
+    .then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    })
+    .then(function (text) {
+      cssBox.textContent = text;
+    })
+    .catch(function () {
+      cssBox.textContent = "לא ניתן לטעון את menora-brand.css";
+    });
+  copyBtn.addEventListener("click", function () {
+    navigator.clipboard.writeText(cssBox.textContent).then(function () {
+      copyBtn.textContent = "הועתק";
+      setTimeout(function () {
+        copyBtn.textContent = "העתקה";
+      }, 1500);
+    });
+  });
 </script>
 </body>
 </html>
