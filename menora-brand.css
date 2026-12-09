@@ -1,0 +1,120 @@
+/*
+ * Menora brand theme for WWX Dynamic Table (Super Template block C20).
+ * Load after dynamic-table.css. Values follow the C20 design.
+ */
+.wwx-dt.wwx-dt--menora {
+  --wwx-dt-text: #1f2c4d;
+  --wwx-dt-muted: #5d5a61;
+  --wwx-dt-border: #ebebed;
+  --wwx-dt-header-bg: #6c4ee0;
+  --wwx-dt-row-bg: #ffffff;
+  --wwx-dt-row-bg-alt: #fbfaff;
+  --wwx-dt-focus-ring: #6c4ee0;
+  --wwx-dt-radius: 16px;
+  --wwx-dt-gap: 20px;
+  --wwx-dt-cell-padding-y: 20px;
+  --wwx-dt-cell-padding-x: 24px;
+
+  --wwx-dt-positive: #316b4a;
+  --wwx-dt-negative: #c8102e;
+  --wwx-dt-neutral: #5d5a61;
+
+  /* Risk: low = success, medium = info, high = warning */
+  --wwx-dt-badge-success-bg: #eaf7f0;
+  --wwx-dt-badge-success-text: #417468;
+  --wwx-dt-badge-info-bg: #efedfb;
+  --wwx-dt-badge-info-text: #5b5186;
+  --wwx-dt-badge-warning-bg: #fdf2dc;
+  --wwx-dt-badge-warning-text: #8f6022;
+
+  --wwx-dt-btn-primary-bg: #f4c93f;
+  --wwx-dt-btn-primary-text: #2b150e;
+
+  --wwx-dt-tip-icon: #5d5a61;
+  --wwx-dt-tip-icon-hover: #6c4ee0;
+  --wwx-dt-tip-bg: #1f2c4d;
+  --wwx-dt-tip-text: #ffffff;
+}
+
+/* Source / date line */
+.wwx-dt--menora .wwx-dt-source { color: #6e6a70; font-size: 14px; }
+
+/* Pill tabs */
+.wwx-dt--menora .wwx-dt-tabs {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 6px;
+  gap: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: #f4f3fb;
+}
+.wwx-dt--menora .wwx-dt-tab {
+  min-height: 40px;
+  padding: 8px 28px;
+  border-radius: 999px;
+  color: #423e58;
+  font-size: 16px;
+  font-weight: 600;
+}
+.wwx-dt--menora .wwx-dt-tab[aria-selected="true"] { background: #6c4ee0; color: #ffffff; }
+.wwx-dt--menora .wwx-dt-tab-indicator { display: none; }
+
+/* Table */
+.wwx-dt--menora .wwx-dt-scroll-outer { box-shadow: 0 2px 12px rgba(31, 44, 77, 0.06); }
+.wwx-dt--menora .wwx-dt-table thead th {
+  height: 50px;
+  padding-top: 0;
+  padding-bottom: 0;
+  vertical-align: middle;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+}
+.wwx-dt--menora .wwx-dt-table tbody th,
+.wwx-dt--menora .wwx-dt-table tbody td {
+  height: 64px;
+  vertical-align: middle;
+  font-size: 18px;
+  border-bottom-color: #f1f0f5;
+}
+.wwx-dt--menora .wwx-dt-table tbody th { font-weight: 600; }
+.wwx-dt--menora .wwx-dt-number { color: var(--wwx-dt-muted); font-weight: 400; }
+.wwx-dt--menora .wwx-dt-number--positive { color: var(--wwx-dt-positive); font-weight: 700; }
+.wwx-dt--menora .wwx-dt-number--negative { color: var(--wwx-dt-negative); font-weight: 700; }
+
+/* Risk pills */
+.wwx-dt--menora .wwx-dt-badge { min-width: 58px; padding: 4px 14px; font-size: 14px; font-weight: 600; text-align: center; }
+
+/* Legal text */
+.wwx-dt--menora .wwx-dt-disclaimer { color: #747278; font-size: 14px; line-height: 1.6; }
+
+/* CTA */
+.wwx-dt--menora .wwx-dt-cta .wwx-dt-btn {
+  min-height: 52px;
+  padding: 14px 48px;
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(244, 201, 63, 0.35);
+}
+
+/* (i) icon and focus ring on the purple header */
+.wwx-dt--menora thead .wwx-dt-tip-btn,
+.wwx-dt--menora thead .wwx-dt-tip-btn:hover,
+.wwx-dt--menora thead .wwx-dt-tip-btn.is-active { color: #ffffff; }
+.wwx-dt--menora thead button:focus-visible { outline-color: #ffffff; }
+
+/* Cards mode: light card heading instead of the purple header color */
+@container (max-width: 767px) {
+  .wwx-dt--menora[data-mobile-mode="cards"] .wwx-dt-table tr > :first-child { background: #f4f3fb; }
+  .wwx-dt--menora[data-mobile-mode="cards"] .wwx-dt-table tbody th,
+  .wwx-dt--menora[data-mobile-mode="cards"] .wwx-dt-table tbody td { height: auto; padding: 14px 16px; }
+}
+@supports not (container-type: inline-size) {
+  @media (max-width: 767px) {
+    .wwx-dt--menora[data-mobile-mode="cards"] .wwx-dt-table tr > :first-child { background: #f4f3fb; }
+    .wwx-dt--menora[data-mobile-mode="cards"] .wwx-dt-table tbody th,
+    .wwx-dt--menora[data-mobile-mode="cards"] .wwx-dt-table tbody td { height: auto; padding: 14px 16px; }
+  }
+}
