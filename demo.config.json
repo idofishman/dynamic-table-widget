@@ -1,0 +1,487 @@
+{
+  "heading": {
+    "text": "השוואת מסלולי השקעה בקרן השתלמות",
+    "level": "h2"
+  },
+  "subheading": "תשואות נומינליות ברוטו, לפני ניכוי דמי ניהול. נכון לנתונים העדכניים ביותר שפורסמו.",
+  "sourceLine": "מקור: אתר קרן ההשתלמות · עודכן לאחרונה: 20.08.2026",
+  "mobileMode": "scroll",
+  "rtl": true,
+  "columns": [
+    {
+      "id": "track",
+      "label": "מסלול השקעה",
+      "type": "richtext"
+    },
+    {
+      "id": "risk",
+      "label": "רמת סיכון",
+      "type": "badge"
+    },
+    {
+      "id": "return",
+      "label": "תשואה",
+      "type": "number",
+      "tooltip": "התשואה הנומינלית ברוטו של המסלול בתקופה שנבחרה בלשונית, לפני ניכוי דמי ניהול. תשואת עבר אינה מבטיחה תשואה בעתיד."
+    },
+    {
+      "id": "fee",
+      "label": "דמי ניהול",
+      "type": "number"
+    },
+    {
+      "id": "details",
+      "label": "פרטים נוספים",
+      "type": "link"
+    },
+    {
+      "id": "contact",
+      "label": "יצירת קשר",
+      "type": "phone"
+    },
+    {
+      "id": "join",
+      "label": "הצטרפות למסלול",
+      "hideLabel": true,
+      "type": "button"
+    }
+  ],
+  "categories": [
+    {
+      "label": "12 חודשים",
+      "rows": [
+        {
+          "cells": {
+            "track": {
+              "html": "מסלול <b>מניות</b>"
+            },
+            "risk": {
+              "text": "סיכון גבוה",
+              "tone": "danger"
+            },
+            "return": {
+              "value": "18.4",
+              "suffix": "%",
+              "sentiment": "positive"
+            },
+            "fee": {
+              "value": "0.5",
+              "suffix": "%",
+              "sentiment": "neutral"
+            },
+            "details": {
+              "text": "פרטי מסלול",
+              "href": "https://example.com/tracks/stocks",
+              "target": "_blank"
+            },
+            "contact": {
+              "number": "03-7107070",
+              "text": "03-7107070"
+            },
+            "join": {
+              "text": "הצטרפות",
+              "href": "https://example.com/join/stocks",
+              "style": "primary"
+            }
+          }
+        },
+        {
+          "cells": {
+            "track": {
+              "html": "מסלול <b>מאוזן</b>"
+            },
+            "risk": {
+              "text": "סיכון בינוני",
+              "tone": "warning"
+            },
+            "return": {
+              "value": "9.1",
+              "suffix": "%",
+              "sentiment": "positive"
+            },
+            "fee": {
+              "value": "0.4",
+              "suffix": "%",
+              "sentiment": "neutral"
+            },
+            "details": {
+              "text": "פרטי מסלול",
+              "href": "https://example.com/tracks/balanced",
+              "target": "_blank"
+            },
+            "contact": {
+              "number": "03-7107070",
+              "text": "03-7107070"
+            },
+            "join": {
+              "text": "הצטרפות",
+              "href": "https://example.com/join/balanced",
+              "style": "primary"
+            }
+          }
+        },
+        {
+          "cells": {
+            "track": {
+              "html": "מסלול <b>שקלי</b> (סולידי)"
+            },
+            "risk": {
+              "text": "סיכון נמוך",
+              "tone": "success"
+            },
+            "return": {
+              "value": "2.3",
+              "suffix": "%",
+              "sentiment": "neutral"
+            },
+            "fee": {
+              "value": "0.35",
+              "suffix": "%",
+              "sentiment": "neutral"
+            },
+            "details": {
+              "text": "פרטי מסלול",
+              "href": "https://example.com/tracks/solid",
+              "target": "_blank"
+            },
+            "contact": {
+              "number": "03-7107070",
+              "text": "03-7107070"
+            },
+            "join": {
+              "text": "הצטרפות",
+              "href": "https://example.com/join/solid",
+              "style": "primary"
+            }
+          }
+        },
+        {
+          "cells": {
+            "track": {
+              "html": "מסלול <b>הלכה</b>"
+            },
+            "risk": {
+              "text": "סיכון בינוני",
+              "tone": "warning"
+            },
+            "return": {
+              "value": "-1.2",
+              "suffix": "%",
+              "sentiment": "negative"
+            },
+            "fee": {
+              "value": "0.6",
+              "suffix": "%",
+              "sentiment": "neutral"
+            },
+            "details": {
+              "type": "empty"
+            },
+            "contact": {
+              "number": "03-7107070",
+              "text": "03-7107070"
+            },
+            "join": {
+              "text": "הצטרפות",
+              "href": "https://example.com/join/halacha",
+              "style": "primary"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "3 שנים",
+      "rows": [
+        {
+          "cells": {
+            "track": {
+              "html": "מסלול <b>מניות</b>"
+            },
+            "risk": {
+              "text": "סיכון גבוה",
+              "tone": "danger"
+            },
+            "return": {
+              "value": "42.7",
+              "suffix": "%",
+              "sentiment": "positive"
+            },
+            "fee": {
+              "value": "0.5",
+              "suffix": "%",
+              "sentiment": "neutral"
+            },
+            "details": {
+              "text": "פרטי מסלול",
+              "href": "https://example.com/tracks/stocks",
+              "target": "_blank"
+            },
+            "contact": {
+              "number": "03-7107070",
+              "text": "03-7107070"
+            },
+            "join": {
+              "text": "הצטרפות",
+              "href": "https://example.com/join/stocks",
+              "style": "primary"
+            }
+          }
+        },
+        {
+          "cells": {
+            "track": {
+              "html": "מסלול <b>מאוזן</b>"
+            },
+            "risk": {
+              "text": "סיכון בינוני",
+              "tone": "warning"
+            },
+            "return": {
+              "value": "24.5",
+              "suffix": "%",
+              "sentiment": "positive"
+            },
+            "fee": {
+              "value": "0.4",
+              "suffix": "%",
+              "sentiment": "neutral"
+            },
+            "details": {
+              "text": "פרטי מסלול",
+              "href": "https://example.com/tracks/balanced",
+              "target": "_blank"
+            },
+            "contact": {
+              "number": "03-7107070",
+              "text": "03-7107070"
+            },
+            "join": {
+              "text": "הצטרפות",
+              "href": "https://example.com/join/balanced",
+              "style": "primary"
+            }
+          }
+        },
+        {
+          "cells": {
+            "track": {
+              "html": "מסלול <b>שקלי</b> (סולידי)"
+            },
+            "risk": {
+              "text": "סיכון נמוך",
+              "tone": "success"
+            },
+            "return": {
+              "value": "7.8",
+              "suffix": "%",
+              "sentiment": "positive"
+            },
+            "fee": {
+              "value": "0.35",
+              "suffix": "%",
+              "sentiment": "neutral"
+            },
+            "details": {
+              "text": "פרטי מסלול",
+              "href": "https://example.com/tracks/solid",
+              "target": "_blank"
+            },
+            "contact": {
+              "number": "03-7107070",
+              "text": "03-7107070"
+            },
+            "join": {
+              "text": "הצטרפות",
+              "href": "https://example.com/join/solid",
+              "style": "primary"
+            }
+          }
+        },
+        {
+          "cells": {
+            "track": {
+              "html": "מסלול <b>הלכה</b>"
+            },
+            "risk": {
+              "text": "סיכון בינוני",
+              "tone": "warning"
+            },
+            "return": {
+              "value": "11.4",
+              "suffix": "%",
+              "sentiment": "positive"
+            },
+            "fee": {
+              "value": "0.6",
+              "suffix": "%",
+              "sentiment": "neutral"
+            },
+            "details": {
+              "type": "empty"
+            },
+            "contact": {
+              "number": "03-7107070",
+              "text": "03-7107070"
+            },
+            "join": {
+              "text": "הצטרפות",
+              "href": "https://example.com/join/halacha",
+              "style": "primary"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "5 שנים",
+      "rows": [
+        {
+          "cells": {
+            "track": {
+              "html": "מסלול <b>מניות</b>"
+            },
+            "risk": {
+              "text": "סיכון גבוה",
+              "tone": "danger"
+            },
+            "return": {
+              "value": "71.2",
+              "suffix": "%",
+              "sentiment": "positive"
+            },
+            "fee": {
+              "value": "0.5",
+              "suffix": "%",
+              "sentiment": "neutral"
+            },
+            "details": {
+              "text": "פרטי מסלול",
+              "href": "https://example.com/tracks/stocks",
+              "target": "_blank"
+            },
+            "contact": {
+              "number": "03-7107070",
+              "text": "03-7107070"
+            },
+            "join": {
+              "text": "הצטרפות",
+              "href": "https://example.com/join/stocks",
+              "style": "primary"
+            }
+          }
+        },
+        {
+          "cells": {
+            "track": {
+              "html": "מסלול <b>מאוזן</b>"
+            },
+            "risk": {
+              "text": "סיכון בינוני",
+              "tone": "warning"
+            },
+            "return": {
+              "value": "38.9",
+              "suffix": "%",
+              "sentiment": "positive"
+            },
+            "fee": {
+              "value": "0.4",
+              "suffix": "%",
+              "sentiment": "neutral"
+            },
+            "details": {
+              "text": "פרטי מסלול",
+              "href": "https://example.com/tracks/balanced",
+              "target": "_blank"
+            },
+            "contact": {
+              "number": "03-7107070",
+              "text": "03-7107070"
+            },
+            "join": {
+              "text": "הצטרפות",
+              "href": "https://example.com/join/balanced",
+              "style": "primary"
+            }
+          }
+        },
+        {
+          "cells": {
+            "track": {
+              "html": "מסלול <b>שקלי</b> (סולידי)"
+            },
+            "risk": {
+              "text": "סיכון נמוך",
+              "tone": "success"
+            },
+            "return": {
+              "value": "14.1",
+              "suffix": "%",
+              "sentiment": "positive"
+            },
+            "fee": {
+              "value": "0.35",
+              "suffix": "%",
+              "sentiment": "neutral"
+            },
+            "details": {
+              "text": "פרטי מסלול",
+              "href": "https://example.com/tracks/solid",
+              "target": "_blank"
+            },
+            "contact": {
+              "number": "03-7107070",
+              "text": "03-7107070"
+            },
+            "join": {
+              "text": "הצטרפות",
+              "href": "https://example.com/join/solid",
+              "style": "primary"
+            }
+          }
+        },
+        {
+          "cells": {
+            "track": {
+              "html": "מסלול <b>הלכה</b>"
+            },
+            "risk": {
+              "text": "סיכון בינוני",
+              "tone": "warning"
+            },
+            "return": {
+              "value": "19.6",
+              "suffix": "%",
+              "sentiment": "positive"
+            },
+            "fee": {
+              "value": "0.6",
+              "suffix": "%",
+              "sentiment": "neutral"
+            },
+            "details": {
+              "type": "empty"
+            },
+            "contact": {
+              "number": "03-7107070",
+              "text": "03-7107070"
+            },
+            "join": {
+              "text": "הצטרפות",
+              "href": "https://example.com/join/halacha",
+              "style": "primary"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "disclaimer": "התשואות המוצגות הן היסטוריות ואינן מהוות התחייבות לתשואה עתידית. ט.ל.ח. לפרטים המלאים יש לפנות ליועץ פנסיוני מוסמך.",
+  "cta": {
+    "text": "לבדיקת מסלול מתאים עבורי",
+    "href": "https://example.com/personal-check",
+    "target": "_blank"
+  },
+  "id": "example-1"
+}

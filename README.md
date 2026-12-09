@@ -5,10 +5,12 @@ accessible, responsive data table in any CMS or static page. Two files, no
 build step, no framework requirement — safe to drop into any page template.
 
 ```
-dynamic-table.js     core renderer (~9 KB unminified)
+dynamic-table.js     renderer (server and browser) + tab/tooltip behavior
 dynamic-table.css    default styling, fully overridable via CSS variables
 demo.html            worked example (an investment-fund comparison table),
-                     with live controls for mobile mode / RTL / viewport width
+                     server-rendered, with controls for mobile mode / RTL / width
+demo.config.json     the demo table's config
+scripts/prerender-demo.js  renders demo.config.json into demo.html
 ```
 
 ## 1. Embedding
@@ -20,9 +22,42 @@ Include the two files once per page (in `<head>` or before `</body>`):
 <script src="/assets/dynamic-table/dynamic-table.js"></script>
 ```
 
-Then, wherever the page should render a table block, output a container with
-the table's config as JSON inside it. The script auto-initializes every
-matching element on page load — **no manual JS call is needed per table**:
+### Recommended: server-side rendering (SEO/GEO)
+
+Render the table to HTML on the server and put that HTML in the page. The
+page source then holds a real `<table>` for every category tab, which is what
+search engines and AI crawlers read. Most AI crawlers (GPTBot, ClaudeBot,
+PerplexityBot and others) don't run JavaScript, so a table that's only built
+in the browser is invisible to them.
+
+`dynamic-table.js` works in Node with no DOM, so the CMS's page renderer can
+call it directly:
+
+```js
+const WWXDynamicTable = require("./dynamic-table.js");
+const html = WWXDynamicTable.renderToString(config); // full widget markup
+```
+
+In a React server render:
+
+```jsx
+<div dangerouslySetInnerHTML={{ __html: WWXDynamicTable.renderToString(config) }} />
+```
+
+On the client, the same script finds the server-rendered markup
+(`data-wwx-rendered`) and only adds behavior: tab switching and tooltips.
+It doesn't re-render or replace anything. If the markup is inserted after
+page load (a client-side route change, a lazy section), call
+`WWXDynamicTable.enhance(element)` or `WWXDynamicTable.autoInit(container)`
+once it's in the DOM.
+
+Set `config.id` to a stable value (e.g. the CMS block id) so element ids are
+the same on every render and unique on the page.
+
+### Fallback: client-only rendering
+
+Crawlers that don't run JavaScript will **not** see the table this way. Use
+it only for previews or pages where search visibility doesn't matter:
 
 ```html
 <div data-wwx-dynamic-table>
@@ -32,25 +67,17 @@ matching element on page load — **no manual JS call is needed per table**:
 </div>
 ```
 
-This is the recommended integration point for a CMS's page-rendering layer:
-whatever service turns an editor's saved fields into page HTML should
-serialize them into this JSON shape (schema below) and inject it verbatim.
-Because the full config is inert JSON in the page source, all row/column data
-for every category tab is present in the initial HTML — good for SEO, since
-none of it is fetched or built after the fact.
+or `WWXDynamicTable.render(element, config)`.
 
-If a table is injected into the DOM after page load (e.g. lazy-loaded
-sections), call `WWXDynamicTable.autoInit(containerElement)` after inserting
-it, or render it directly:
-
-```js
-WWXDynamicTable.render(document.getElementById("table-1"), config);
-```
+`demo.html` uses the server-side path: `node scripts/prerender-demo.js`
+renders `demo.config.json` into it, the same way a CMS would. Edit the
+config, then re-run the script.
 
 ## 2. Config schema
 
 ```ts
 {
+  id?: string,                                              // stable id prefix for element ids (recommended with SSR)
   heading?: { text: string, level: "h1" | "h2" | "h3" },  // optional heading
   subheading?: string,                                      // optional sub-heading (plain text)
   sourceLine?: string,                                      // optional source/date line (plain text)
@@ -161,8 +188,8 @@ The choice is per-component (set wherever the config is authored, passed as
   *and* row header for any data cell, not just the column. This holds in
   **both** mobile modes (in card mode the `<thead>` is visually hidden but
   stays in the DOM/accessibility tree; each cell's label instead appears as
-  visible text inside the card, so the label–value relationship survives for
-  screen reader users).
+  visible CSS-generated text inside the card, which screen readers announce,
+  so the label–value relationship survives for screen reader users).
 - Each `<table>` gets a visually-hidden `<caption>` (built from the heading
   text and, when tabs are present, the active category's label) so the table
   has its own accessible name independent of any surrounding landmark.
@@ -179,13 +206,27 @@ The choice is per-component (set wherever the config is authored, passed as
 - Sentiment/tone colors (`number`, `badge`) are never the only signal — pair
   them with clear label text (e.g. "high risk"), not color alone.
 
-## 6. SEO
+## 6. SEO and GEO
 
-The component only ever renders real HTML — no `<canvas>`, no image, no
-content hidden behind interaction. Every category's full row/column data is
-present in the initial markup (inactive tab panels are `hidden`, not absent
-or lazily fetched), and switching tabs is a client-side visibility toggle
-that never touches the URL, so there's no separate indexable page per tab.
+- **Real table markup in the page source** (with server-side rendering, above):
+  `<table>`, `<caption>`, `<thead>`, `<th scope="col">`, `<tbody>`, and a
+  `<th scope="row">` for each row's first cell. No `<canvas>`, no images, no
+  div-based grid. Search engines and LLMs can extract it as a data table.
+- **Every tab is in the HTML.** Each category is its own `<table>`. Inactive
+  panels are `hidden`, not missing or fetched later, and switching tabs never
+  changes the URL, so there's no separate page per tab.
+- **Each table names itself.** Its `<caption>` is "heading – category"
+  (e.g. "השוואת מסלולי השקעה בקרן השתלמות – 12 חודשים"), so a table quoted on
+  its own still says what it is and which period it covers.
+- **Clean cell text.** Cells contain only their value: the card-mode column
+  label is drawn by CSS (`::before` from `data-label`) and isn't part of the
+  cell text. Tooltip explanations sit after the table as plain text, so header
+  cells contain only the column name.
+- **Numbers keep their sign.** Number and phone values are wrapped in `<bdi>`,
+  so "-1.2%" stays "-1.2%" inside RTL text instead of flipping to "1.2%-".
+- **Headings and context** (`heading`, `subheading`, `sourceLine`) are real
+  `<h2>`/`<p>` elements next to the table, which helps answer engines attribute
+  the data and its date.
 
 ## 7. What the backend should store
 
