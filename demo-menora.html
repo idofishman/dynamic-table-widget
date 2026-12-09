@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>WWX Dynamic Table — Menora brand demo (C20)</title>
+<link rel="stylesheet" href="dynamic-table.css" />
+<link rel="stylesheet" href="menora-brand.css" />
+<style>
+  body { margin: 0; background: #ffffff; font-family: "Assistant", Arial, sans-serif; }
+  main { max-width: 1140px; margin: 48px auto; padding: 0 20px; }
+  .demo-note { margin: 0 0 32px; padding: 10px 14px; border-radius: 8px; background: #f4f3fb; color: #423e58; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="demo-note">דמו: הטבלה הדינמית בעיצוב מנורה (בלוק C20). הנתונים לדוגמה בלבד.</p>
+  <section id="menora-table" class="wwx-dt--menora"></section>
+</main>
+<script src="dynamic-table.js"></script>
+<script>
+  var config = {
+    "heading": {
+      "text": "תשואות מסלולי קרן השתלמות",
+      "level": "h2"
+    },
+    "sourceLine": "נכון ל־31.7.2026 · נתוני דוגמה להמחשה",
+    "mobileMode": "cards",
+    "rtl": true,
+    "lang": "he",
+    "columns": [
+      {
+        "id": "track",
+        "label": "מסלול השקעה",
+        "type": "richtext"
+      },
+      {
+        "id": "period",
+        "label": "תשואה לתקופה",
+        "type": "number",
+        "tooltip": "התשואה המצטברת של המסלול בתקופה שנבחרה בלשונית, ברוטו ולפני ניכוי דמי ניהול."
+      },
+      {
+        "id": "avg",
+        "label": "תשואה שנתית ממוצעת",
+        "type": "number",
+        "tooltip": "ממוצע התשואה לשנה לאורך התקופה שנבחרה."
+      },
+      {
+        "id": "fee",
+        "label": "דמי ניהול",
+        "type": "number"
+      },
+      {
+        "id": "risk",
+        "label": "רמת סיכון",
+        "type": "badge"
+      }
+    ],
+    "categories": [
+      {
+        "label": "12 חודשים",
+        "rows": [
+          {
+            "cells": {
+              "track": {
+                "text": "כללי"
+              },
+              "period": {
+                "value": "8.4",
+                "suffix": "%",
+                "sentiment": "positive"
+              },
+              "avg": {
+                "value": "8.4",
+                "suffix": "%"
+              },
+              "fee": {
+                "value": "0.65",
+                "suffix": "%"
+              },
+              "risk": {
+                "text": "בינונית",
+                "tone": "info"
+              }
+            }
+          },
+          {
+            "cells": {
+              "track": {
+                "text": "מניות"
+              },
+              "period": {
+                "value": "12.7",
+                "suffix": "%",
+                "sentiment": "positive"
+              },
+              "avg": {
+                "value": "12.7",
+                "suffix": "%"
+              },
+              "fee": {
+                "value": "0.70",
+                "suffix": "%"
+              },
+              "risk": {
+                "text": "גבוהה",
+                "tone": "warning"
+              }
+            }
+          },
+          {
+            "cells": {
+              "track": {
+                "text": "מדדי מניות"
+              },
+              "period": {
+                "value": "11.9",
+                "suffix": "%",
+                "sentiment": "positive"
+              },
+              "avg": {
+                "value": "11.9",
+                "suffix": "%"
+              },
+              "fee": {
+                "value": "0.55",
+                "suffix": "%"
+              },
+              "risk": {
+                "text": "גבוהה",
+                "tone": "warning"
+              }
+            }
+          },
+          {
+            "cells": {
+              "track": {
+                "text": "אג\"ח עד 15% מניות"
+              },
+              "period": {
+                "value": "5.1",
+                "suffix": "%",
+                "sentiment": "positive"
+              },
+              "avg": {
+                "value": "5.1",
+                "suffix": "%"
+              },
+              "fee": {
+                "value": "0.60",
+                "suffix": "%"
+              },
+              "risk": {
+                "text": "נמוכה",
+                "tone": "success"
+              }
+            }
+          },
+          {
+            "cells": {
+              "track": {
+                "text": "הלכה"
+              },
+              "period": {
+                "value": "7.6",
+                "suffix": "%",
+                "sentiment": "positive"
+              },
+              "avg": {
+                "value": "7.6",
+                "suffix": "%"
+              },
+              "fee": {
+                "value": "0.65",
+                "suffix": "%"
+              },
+              "risk": {
+                "text": "בינונית",
+                "tone": "info"
+              }
+            }
+          },
+          {
+            "cells": {
+              "track": {
+                "text": "שקלי טווח קצר"
+              },
+              "period": {
+                "value": "4.2",
+                "suffix": "%",
+                "sentiment": "positive"
+              },
+              "avg": {
+                "value": "4.2",
+                "suffix": "%"
+              },
+              "fee": {
+                "value": "0.45",
+                "suffix": "%"
+              },
+              "risk": {
+                "text": "נמוכה",
+                "tone": "success"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "label": "3 שנים",
+        "rows": [
+          {
+            "cells": {
+              "track": {
+                "text": "כללי"
+              },
+              "period": {
+                "value": "24.1",
+                "suffix": "%",
+                "sentiment": "positive"
+              },
+              "avg": {
+                "value": "7.4",
+                "suffix": "%"
+              },
+              "fee": {
+                "value": "0.65",
+                "suffix": "%"
+              },
+              "risk": {
+                "text": "בינונית",
+                "tone": "info"
+              }
+            }
+          },
+          {
+            "cells": {
+              "track": {
+                "text": "מניות"
+              },
+              "period": {
+                "value": "38.6",
+                "suffix": "%",
+                "sentiment": "positive"
+              },
+              "avg": {
+                "value": "11.5",
+                "suffix": "%"
+              },
+              "fee": {
+                "value": "0.70",
+                "suffix": "%"
+              },
+              "risk": {
+                "text": "גבוהה",
+                "tone": "warning"
+              }
+            }
+          },
+          {
+            "cells": {
+              "track": {
+                "text": "מדדי מניות"
+              },
+              "period": {
+                "value": "35.2",
+                "suffix": "%",
+                "sentiment": "positive"
+              },
+              "avg": {
+                "value": "10.6",
+                "suffix": "%"
+              },
+              "fee": {
+                "value": "0.55",
+                "suffix": "%"
+              },
+              "risk": {
+                "text": "גבוהה",
+                "tone": "warning"
+              }
+            }
+          },
+          {
+            "cells": {
+              "track": {
+                "text": "אג\"ח עד 15% מניות"
+              },
+              "period": {
+                "value": "13.9",
+                "suffix": "%",
+                "sentiment": "positive"
+              },
+              "avg": {
+                "value": "4.4",
+                "suffix": "%"
+              },
+              "fee": {
+                "value": "0.60",
+                "suffix": "%"
+              },
+              "risk": {
+                "text": "נמוכה",
+                "tone": "success"
+              }
+            }
+          },
+          {
+            "cells": {
+              "track": {
+                "text": "הלכה"
+              },
+              "period": {
+                "value": "21.8",
+                "suffix": "%",
+                "sentiment": "positive"
+              },
+              "avg": {
+                "value": "6.8",
+                "suffix": "%"
+              },
+              "fee": {
+                "value": "0.65",
+                "suffix": "%"
+              },
+              "risk": {
+                "text": "בינונית",
+                "tone": "info"
+              }
+            }
+          },
+          {
+            "cells": {
+              "track": {
+                "text": "שקלי טווח קצר"
+              },
+              "period": {
+                "value": "11.5",
+                "suffix": "%",
+                "sentiment": "positive"
+              },
+              "avg": {
+                "value": "3.7",
+                "suffix": "%"
+              },
+              "fee": {
+                "value": "0.45",
+                "suffix": "%"
+              },
+              "risk": {
+                "text": "נמוכה",
+                "tone": "success"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "label": "5 שנים",
+        "rows": [
+          {
+            "cells": {
+              "track": {
+                "text": "כללי"
+              },
+              "period": {
+                "value": "41.3",
+                "suffix": "%",
+                "sentiment": "positive"
+              },
+              "avg": {
+                "value": "7.2",
+                "suffix": "%"
+              },
+              "fee": {
+                "value": "0.65",
+                "suffix": "%"
+              },
+              "risk": {
+                "text": "בינונית",
+                "tone": "info"
+              }
+            }
+          },
+          {
+            "cells": {
+              "track": {
+                "text": "מניות"
+              },
+              "period": {
+                "value": "68.9",
+                "suffix": "%",
+                "sentiment": "positive"
+              },
+              "avg": {
+                "value": "11.1",
+                "suffix": "%"
+              },
+              "fee": {
+                "value": "0.70",
+                "suffix": "%"
+              },
+              "risk": {
+                "text": "גבוהה",
+                "tone": "warning"
+              }
+            }
+          },
+          {
+            "cells": {
+              "track": {
+                "text": "מדדי מניות"
+              },
+              "period": {
+                "value": "62.4",
+                "suffix": "%",
+                "sentiment": "positive"
+              },
+              "avg": {
+                "value": "10.2",
+                "suffix": "%"
+              },
+              "fee": {
+                "value": "0.55",
+                "suffix": "%"
+              },
+              "risk": {
+                "text": "גבוהה",
+                "tone": "warning"
+              }
+            }
+          },
+          {
+            "cells": {
+              "track": {
+                "text": "אג\"ח עד 15% מניות"
+              },
+              "period": {
+                "value": "22.6",
+                "suffix": "%",
+                "sentiment": "positive"
+              },
+              "avg": {
+                "value": "4.2",
+                "suffix": "%"
+              },
+              "fee": {
+                "value": "0.60",
+                "suffix": "%"
+              },
+              "risk": {
+                "text": "נמוכה",
+                "tone": "success"
+              }
+            }
+          },
+          {
+            "cells": {
+              "track": {
+                "text": "הלכה"
+              },
+              "period": {
+                "value": "38.1",
+                "suffix": "%",
+                "sentiment": "positive"
+              },
+              "avg": {
+                "value": "6.7",
+                "suffix": "%"
+              },
+              "fee": {
+                "value": "0.65",
+                "suffix": "%"
+              },
+              "risk": {
+                "text": "בינונית",
+                "tone": "info"
+              }
+            }
+          },
+          {
+            "cells": {
+              "track": {
+                "text": "שקלי טווח קצר"
+              },
+              "period": {
+                "value": "17.9",
+                "suffix": "%",
+                "sentiment": "positive"
+              },
+              "avg": {
+                "value": "3.4",
+                "suffix": "%"
+              },
+              "fee": {
+                "value": "0.45",
+                "suffix": "%"
+              },
+              "risk": {
+                "text": "נמוכה",
+                "tone": "success"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "disclaimer": "התשואות המוצגות הן נומינליות ברוטו ואינן מהוות התחייבות לתשואה עתידית. אין באמור המלצה או ייעוץ המתחשב בנתונים ובצרכים האישיים. בכפוף לתקנון הקרן ולהוראות הדין. ט.ל.ח.",
+    "cta": {
+      "text": "לפתיחת קרן השתלמות",
+      "href": "https://www.menoramivt.co.il/",
+      "target": "_blank"
+    }
+  };
+  WWXDynamicTable.render("#menora-table", config);
+</script>
+</body>
+</html>
