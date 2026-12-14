@@ -17,12 +17,26 @@
   .css-spec-bar button { padding: 6px 14px; border: 0; border-radius: 999px; background: #f4c93f; color: #2b150e; font: 600 14px "Assistant", Arial, sans-serif; cursor: pointer; }
   .css-spec-bar button:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
   .css-spec pre { margin: 0; max-height: 640px; overflow: auto; padding: 16px; border-radius: 0 0 12px 12px; background: #f4f3fb; color: #1f2c4d; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-  .demo-note { margin: 0 0 32px; padding: 10px 14px; border-radius: 8px; background: #f4f3fb; color: #423e58; font-size: 14px; }
+  .demo-controls { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 0 0 32px; padding: 12px 16px; border-radius: 12px; background: #f4f3fb; color: #1f2c4d; font-size: 14px; }
+  .demo-controls label { display: flex; align-items: center; gap: 8px; }
+  .demo-controls select { padding: 4px 8px; border: 1px solid #c9c6db; border-radius: 8px; background: #ffffff; color: #1f2c4d; font: 14px "Assistant", Arial, sans-serif; }
+  .demo-controls input { width: 18px; height: 18px; margin: 0; accent-color: #6c4ee0; }
+  .demo-controls select:focus-visible, .demo-controls input:focus-visible { outline: 2px solid #6c4ee0; outline-offset: 2px; }
+  .demo-note { margin: 0 0 16px; padding: 10px 14px; border-radius: 8px; background: #f4f3fb; color: #423e58; font-size: 14px; }
 </style>
 </head>
 <body>
 <main>
   <p class="demo-note">דמו: הטבלה הדינמית בעיצוב מנורה (בלוק C20). הנתונים לדוגמה בלבד.</p>
+  <div class="demo-controls">
+    <label>תצוגת מובייל:
+      <select id="mobileModeSelect">
+        <option value="cards">כרטיסים</option>
+        <option value="scroll">גלילה אופקית</option>
+      </select>
+    </label>
+    <label>הדמיית מובייל: <input type="checkbox" id="forceMobile" /></label>
+  </div>
   <section id="menora-table" class="wwx-dt--menora"></section>
 
   <section class="css-spec" aria-labelledby="css-spec-title">
@@ -532,6 +546,16 @@
     }
   };
   WWXDynamicTable.render("#menora-table", config);
+
+  // Mobile preview controls, same as demo.html. The widget switches layout by
+  // its own width (container query), so narrowing the host shows the mobile view.
+  var host = document.getElementById("menora-table");
+  document.getElementById("mobileModeSelect").addEventListener("change", function (e) {
+    host.setAttribute("data-mobile-mode", e.target.value);
+  });
+  document.getElementById("forceMobile").addEventListener("change", function (e) {
+    host.style.maxWidth = e.target.checked ? "380px" : "";
+  });
 
   // Show the exact stylesheet this page uses, so the spec can't drift from it.
   var cssBox = document.getElementById("css-source");
