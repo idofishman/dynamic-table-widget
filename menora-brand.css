@@ -105,15 +105,17 @@
 .wwx-dt--menora thead .wwx-dt-tip-btn.is-active { color: #ffffff; }
 .wwx-dt--menora thead button:focus-visible { outline-color: #ffffff; }
 
-/* Cards mode: light card heading instead of the purple header color */
+/* Cards mode: purple card heading, same as the desktop table header */
 @container (max-width: 767px) {
-  .wwx-dt--menora[data-mobile-mode="cards"] .wwx-dt-table tr > :first-child { background: #f4f3fb; }
+  .wwx-dt--menora[data-mobile-mode="cards"] .wwx-dt-table tr > :first-child,
+  .wwx-dt--menora[data-mobile-mode="cards"] .wwx-dt-table tr > :first-child .wwx-dt-cell-label { background: #6c4ee0; color: #ffffff; }
   .wwx-dt--menora[data-mobile-mode="cards"] .wwx-dt-table tbody th,
   .wwx-dt--menora[data-mobile-mode="cards"] .wwx-dt-table tbody td { height: auto; padding: 14px 16px; }
 }
 @supports not (container-type: inline-size) {
   @media (max-width: 767px) {
-    .wwx-dt--menora[data-mobile-mode="cards"] .wwx-dt-table tr > :first-child { background: #f4f3fb; }
+    .wwx-dt--menora[data-mobile-mode="cards"] .wwx-dt-table tr > :first-child,
+    .wwx-dt--menora[data-mobile-mode="cards"] .wwx-dt-table tr > :first-child .wwx-dt-cell-label { background: #6c4ee0; color: #ffffff; }
     .wwx-dt--menora[data-mobile-mode="cards"] .wwx-dt-table tbody th,
     .wwx-dt--menora[data-mobile-mode="cards"] .wwx-dt-table tbody td { height: auto; padding: 14px 16px; }
   }
